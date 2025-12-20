@@ -32,22 +32,15 @@ npm install controllex
 
 Antes de usar os hooks, entenda como o ControlleX se integra com React:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     REACT COMPONENT                          │
-│                                                              │
-│   ┌─────────────────────────────────────────────────────┐   │
-│   │  const valor = useStore(store, state => state.x)     │   │
-│   │                    │                    │            │   │
-│   │                    ▼                    │            │   │
-│   │              Conecta ao               Selector       │   │
-│   │              subscribe()              (filtro)       │   │
-│   │                    │                    │            │   │
-│   │                    ▼                    ▼            │   │
-│   │              Quando x muda ──────► Re-render         │   │
-│   └─────────────────────────────────────────────────────┘   │
-│                                                              │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph Componente["Componente React"]
+        A["useStore(store, s => s.x)"] --> B[subscribe]
+        A --> C[Selector filtra x]
+        B --> D{"x mudou?"}
+        D -->|Sim| E[Re-render]
+        D -->|Não| F[Ignora]
+    end
 ```
 
 **O hook `useStore`:**

@@ -380,25 +380,19 @@ function Componente() {
 
 O ControlleX segue um fluxo de dados **unidirecional** e previsível:
 
+```mermaid
+flowchart LR
+    A[AÇÃO] -->|setState| B[STORE]
+    B -->|subscribe notifica| C[VIEW]
+    C -->|Usuário clica| A
 ```
-┌─────────────────────────────────────────────────────────┐
-│                                                         │
-│  ┌─────────┐    setState()    ┌─────────┐              │
-│  │  AÇÃO   │ ───────────────► │  STORE  │              │
-│  │(evento) │                  │ (dados) │              │
-│  └─────────┘                  └────┬────┘              │
-│       ▲                            │                   │
-│       │                            │ subscribe()       │
-│       │                            │ notifica          │
-│       │                            ▼                   │
-│       │                      ┌─────────┐              │
-│       │                      │  VIEW   │              │
-│       │                      │ (React) │              │
-│       └──────────────────────┴─────────┘              │
-│            User clicks                                 │
-│                                                         │
-└─────────────────────────────────────────────────────────┘
-```
+
+**Explicação visual:**
+
+1. **AÇÃO** → Usuário dispara um evento (clique, submit, etc.)
+2. **STORE** → Dados são atualizados via `setState()`
+3. **VIEW** → Recebe notificação e re-renderiza
+4. **Loop** → Usuário vê a atualização e pode disparar novas ações
 
 ### Passo a Passo
 

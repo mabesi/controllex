@@ -218,17 +218,13 @@ contadorStore.setState({ valor: 3 });
 
 ### 🔍 Entendendo Subscriptions:
 
-```
-setState() chamado
-       │
-       ▼
-   ┌───────┐
-   │ Store │ ──── "Ei, o estado mudou!" ────┐
-   └───────┘                                 │
-                                             ▼
-                        ┌──────────────────────────────────┐
-                        │  subscriber1() subscriber2() ... │
-                        └──────────────────────────────────┘
+```mermaid
+flowchart TD
+    A[setState chamado] --> B[Store]
+    B --> C["Notifica todos os subscribers"]
+    C --> D[subscriber1]
+    C --> E[subscriber2]
+    C --> F[...]
 ```
 
 ### ⚠️ Importante: Sempre cancele suas subscriptions!
@@ -459,30 +455,18 @@ export const contadorStore = persist(store, {
 
 ### 🔍 O que acontece por baixo dos panos:
 
+```mermaid
+flowchart TD
+    A["setState({ valor: 5 })"] --> B[Store]
+    B -->|"Mudou? Salva!"| C[localStorage]
+    C -->|"key: meu-contador"| D["{ valor: 5, ... }"]
+    
+    E[Reload da Página] --> F["Estado restaurado automaticamente ✨"]
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    SUA APLICAÇÃO                        │
-│                                                         │
-│   setState({ valor: 5 })                                │
-│         │                                               │
-│         ▼                                               │
-│   ┌───────────┐                                         │
-│   │   Store   │ ◄──────── getState()                   │
-│   └─────┬─────┘                                         │
-│         │                                               │
-│         │ Mudou? Salvar automaticamente!               │
-│         ▼                                               │
-│   ┌───────────────────────────────────────────────┐    │
-│   │           localStorage                          │   │
-│   │  key: "meu-contador"                           │   │
-│   │  value: {"valor":5,"ultimaAtualizacao":"..."}  │   │
-│   └───────────────────────────────────────────────┘    │
-│                                                         │
-│   Próxima vez que abrir a página:                       │
-│   → Estado é restaurado automaticamente! ✨             │
-│                                                         │
-└─────────────────────────────────────────────────────────┘
-```
+
+**Como funciona:**
+- Quando você chama `setState()`, a store salva no localStorage automaticamente
+- Quando a página recarrega, o estado é restaurado do localStorage
 
 ### Opções de Persistência:
 
