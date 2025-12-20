@@ -1,276 +1,385 @@
-# Beginner Guide
+# Guia para Iniciantes
 
-This step-by-step guide will help you build your first app with ControlleX.
+Bem-vindo ao tutorial prático do ControlleX! 🎉
 
----
-
-## Prerequisites
-
-- Basic JavaScript/TypeScript knowledge
-- Node.js installed
-- A code editor
+Este guia vai te levar do zero até ter uma aplicação funcionando com gerenciamento de estado.
 
 ---
 
-## Step 1: Installation
+## 🎯 O que você vai construir
+
+Ao final deste guia, você terá criado:
+- Uma store funcional
+- Funções para ler e atualizar dados
+- Assinaturas que reagem a mudanças
+- Um contador completo com React
+
+**Tempo estimado:** 20 minutos
+
+---
+
+## 📋 Pré-requisitos
+
+Antes de começar, certifique-se de ter:
+
+- ✅ Conhecimento básico de JavaScript/TypeScript
+- ✅ Node.js instalado (versão 16 ou superior)
+- ✅ Um editor de código (VS Code recomendado)
+- ✅ Leu a [Introdução](./introduction.md) e [Conceitos Fundamentais](./core-concepts.md)
+
+---
+
+## Passo 1: Instalação
+
+Primeiro, vamos instalar o ControlleX no seu projeto:
 
 ```bash
 npm install controllex
 ```
 
+**O que acontece aqui?**
+
+- O npm baixa o pacote `controllex` do registro npm
+- Adiciona como dependência no seu `package.json`
+- Você já pode começar a usar!
+
+Se você está criando um novo projeto do zero:
+
+```bash
+# Criar novo projeto
+mkdir meu-primeiro-app
+cd meu-primeiro-app
+npm init -y
+
+# Instalar ControlleX
+npm install controllex
+```
+
 ---
 
-## Step 2: Create Your First Store
+## Passo 2: Crie sua Primeira Store
 
-Let's build a simple counter:
+Agora vamos criar uma store simples. Crie um arquivo chamado `store.ts`:
 
 ```typescript
 // store.ts
 import { createStore } from 'controllex';
 
-// Define the state shape
-interface CounterState {
-  count: number;
+// Primeiro, definimos o "formato" do nosso estado
+// Isso é opcional em JavaScript, mas altamente recomendado em TypeScript
+interface ContadorState {
+  valor: number;
+  ultimaAtualizacao: string | null;
 }
 
-// Create the store
-export const counterStore = createStore<CounterState>({
+// Agora criamos a store com um estado inicial
+export const contadorStore = createStore<ContadorState>({
   initialState: {
-    count: 0
+    valor: 0,
+    ultimaAtualizacao: null
   }
 });
 ```
 
-That's it! You now have a fully functional store.
+### 🔍 Entendendo cada parte:
+
+| Linha | O que faz |
+|-------|-----------|
+| `import { createStore }` | Importa a função de criação de stores |
+| `interface ContadorState` | Define a estrutura dos dados (TypeScript) |
+| `createStore<ContadorState>()` | Cria uma store tipada |
+| `initialState: { ... }` | Define os valores iniciais |
+| `export const contadorStore` | Exporta para usar em outros arquivos |
+
+### ✨ O que você ganhou?
+
+Com essa única linha de código, você agora tem:
+
+- Um container centralizado para seus dados
+- Métodos para ler (`getState`)
+- Métodos para atualizar (`setState`)
+- Sistema de notificações (`subscribe`)
+- Tipagem completa para autocomplete
 
 ---
 
-## Step 3: Read State
+## Passo 3: Lendo o Estado
+
+Agora vamos ler os dados da store:
 
 ```typescript
-// Get current state
-const state = counterStore.getState();
-console.log(state.count); // 0
+// main.ts
+import { contadorStore } from './store';
+
+// Ler o estado completo
+const estado = contadorStore.getState();
+console.log(estado);
+// Saída: { valor: 0, ultimaAtualizacao: null }
+
+// Ler valores específicos
+const valorAtual = contadorStore.getState().valor;
+console.log('Contador:', valorAtual);
+// Saída: Contador: 0
+
+// Você pode ler quantas vezes quiser
+console.log(contadorStore.getState().ultimaAtualizacao);
+// Saída: null
 ```
 
+### 🔍 Entendendo `getState()`:
+
+| Característica | Descrição |
+|---------------|-----------|
+| **Síncrono** | Retorna imediatamente, sem callbacks ou Promises |
+| **Sempre atualizado** | Retorna o estado mais recente |
+| **Somente leitura** | O objeto retornado não deve ser modificado diretamente |
+| **Sem efeitos colaterais** | Chamar `getState()` não muda nada |
+
 ---
 
-## Step 4: Update State
+## Passo 4: Atualizando o Estado
+
+Existem **duas formas** de atualizar o estado:
+
+### Forma 1: Objeto Parcial (quando você sabe o novo valor)
 
 ```typescript
-// Direct update
-counterStore.setState({ count: 1 });
-console.log(counterStore.getState().count); // 1
+// Atualizar apenas o 'valor'
+contadorStore.setState({ valor: 5 });
 
-// Update based on current state
-counterStore.setState(state => ({ count: state.count + 1 }));
-console.log(counterStore.getState().count); // 2
+console.log(contadorStore.getState().valor);
+// Saída: 5
+
+// Atualizar múltiplas propriedades
+contadorStore.setState({ 
+  valor: 10,
+  ultimaAtualizacao: new Date().toISOString()
+});
 ```
 
----
-
-## Step 5: Subscribe to Changes
+### Forma 2: Função Atualizadora (quando precisa do valor atual)
 
 ```typescript
-const unsubscribe = counterStore.subscribe(() => {
-  const count = counterStore.getState().count;
-  console.log('Count changed to:', count);
+// Incrementar baseado no valor atual
+contadorStore.setState(estadoAtual => ({
+  valor: estadoAtual.valor + 1
+}));
+
+// Decrementar
+contadorStore.setState(estadoAtual => ({
+  valor: estadoAtual.valor - 1
+}));
+
+// Atualização condicional
+contadorStore.setState(estadoAtual => ({
+  valor: estadoAtual.valor >= 0 ? estadoAtual.valor - 1 : 0
+}));
+```
+
+### 📊 Quando usar cada forma?
+
+| Situação | Forma | Exemplo |
+|----------|-------|---------|
+| Sei exatamente o novo valor | Objeto | `setState({ valor: 100 })` |
+| Preciso incrementar/decrementar | Função | `setState(s => ({ valor: s.valor + 1 }))` |
+| Lógica condicional | Função | `setState(s => ({ valor: s.valor > 0 ? s.valor - 1 : 0 }))` |
+| Resetar para valor fixo | Objeto | `setState({ valor: 0 })` |
+
+---
+
+## Passo 5: Inscrevendo-se para Mudanças
+
+O poder real do ControlleX está nas **subscriptions**. Elas permitem que você **reaja** quando o estado muda:
+
+```typescript
+// Criar uma subscription
+const cancelar = contadorStore.subscribe(() => {
+  const estado = contadorStore.getState();
+  console.log('🔔 Estado mudou!');
+  console.log('   Valor atual:', estado.valor);
 });
 
-counterStore.setState({ count: 5 }); // Logs: "Count changed to: 5"
-counterStore.setState({ count: 10 }); // Logs: "Count changed to: 10"
+// Agora, qualquer setState vai disparar o callback
+contadorStore.setState({ valor: 1 });
+// Log: 🔔 Estado mudou!
+// Log:    Valor atual: 1
 
-// Stop listening when done
-unsubscribe();
+contadorStore.setState({ valor: 2 });
+// Log: 🔔 Estado mudou!
+// Log:    Valor atual: 2
 
-counterStore.setState({ count: 15 }); // No log (unsubscribed)
+// Quando não precisar mais, cancele a subscription
+cancelar();
+
+// Isso não vai mais disparar o callback
+contadorStore.setState({ valor: 3 });
+// (Nenhum log)
+```
+
+### 🔍 Entendendo Subscriptions:
+
+```
+setState() chamado
+       │
+       ▼
+   ┌───────┐
+   │ Store │ ──── "Ei, o estado mudou!" ────┐
+   └───────┘                                 │
+                                             ▼
+                        ┌──────────────────────────────────┐
+                        │  subscriber1() subscriber2() ... │
+                        └──────────────────────────────────┘
+```
+
+### ⚠️ Importante: Sempre cancele suas subscriptions!
+
+```typescript
+// ❌ PROBLEMA: Subscription nunca cancelada (memory leak)
+function iniciar() {
+  store.subscribe(() => {
+    // código...
+  });
+}
+// Cada chamada de iniciar() cria uma nova subscription!
+
+// ✅ SOLUÇÃO: Armazenar e cancelar quando necessário
+let cancelar: (() => void) | null = null;
+
+function iniciar() {
+  // Cancelar subscription anterior, se existir
+  cancelar?.();
+  
+  // Criar nova subscription
+  cancelar = store.subscribe(() => {
+    // código...
+  });
+}
+
+function parar() {
+  cancelar?.();
+  cancelar = null;
+}
 ```
 
 ---
 
-## Step 6: Create Helper Functions
+## Passo 6: Organizando com Actions
 
-Organize your state updates into reusable functions:
+À medida que sua aplicação cresce, é uma boa prática organizar as atualizações de estado em **funções separadas**. Chamamos essas funções de "actions" (ações):
 
 ```typescript
 // actions.ts
-import { counterStore } from './store';
+import { contadorStore } from './store';
 
-export const increment = () => {
-  counterStore.setState(state => ({ count: state.count + 1 }));
+/**
+ * Incrementa o contador em 1
+ */
+export const incrementar = () => {
+  contadorStore.setState(estado => ({
+    valor: estado.valor + 1,
+    ultimaAtualizacao: new Date().toISOString()
+  }));
 };
 
-export const decrement = () => {
-  counterStore.setState(state => ({ count: state.count - 1 }));
+/**
+ * Decrementa o contador em 1 (mínimo: 0)
+ */
+export const decrementar = () => {
+  contadorStore.setState(estado => ({
+    valor: Math.max(0, estado.valor - 1),
+    ultimaAtualizacao: new Date().toISOString()
+  }));
 };
 
-export const reset = () => {
-  counterStore.setState({ count: 0 });
+/**
+ * Reseta o contador para zero
+ */
+export const resetar = () => {
+  contadorStore.setState({
+    valor: 0,
+    ultimaAtualizacao: new Date().toISOString()
+  });
 };
 
-export const incrementBy = (amount: number) => {
-  counterStore.setState(state => ({ count: state.count + amount }));
+/**
+ * Incrementa por um valor específico
+ */
+export const incrementarPor = (quantidade: number) => {
+  contadorStore.setState(estado => ({
+    valor: estado.valor + quantidade,
+    ultimaAtualizacao: new Date().toISOString()
+  }));
 };
 ```
 
-Now use them:
+### ✨ Benefícios de usar Actions:
+
+| Benefício | Descrição |
+|-----------|-----------|
+| **Reusabilidade** | Use a mesma lógica em vários lugares |
+| **Testabilidade** | Fácil de testar de forma isolada |
+| **Organização** | Toda lógica de estado em um lugar |
+| **Documentação** | Nomes descritivos explicam o que cada ação faz |
+
+### Usando as Actions:
 
 ```typescript
-import { increment, decrement, reset, incrementBy } from './actions';
+// main.ts
+import { incrementar, decrementar, resetar, incrementarPor } from './actions';
 
-increment(); // count: 1
-increment(); // count: 2
-decrement(); // count: 1
-incrementBy(10); // count: 11
-reset(); // count: 0
+incrementar();        // valor: 1
+incrementar();        // valor: 2
+decrementar();        // valor: 1
+incrementarPor(10);   // valor: 11
+resetar();            // valor: 0
 ```
 
 ---
 
-## Step 7: Use with React
+## Passo 7: Usando com React
 
-First, install or ensure you have React:
+Agora vamos ver como usar ControlleX em uma aplicação React real!
+
+### Primeiro, certifique-se de ter React instalado:
 
 ```bash
-npm install react
+npm install react react-dom
 ```
 
-Then use the React adapter:
+### Criando componentes:
 
 ```tsx
 // Counter.tsx
 import { useStore } from 'controllex/react';
-import { counterStore } from './store';
-import { increment, decrement, reset } from './actions';
+import { contadorStore } from './store';
+import { incrementar, decrementar, resetar } from './actions';
 
 export function Counter() {
-  // Subscribe to the count value
-  const count = useStore(counterStore, state => state.count);
-
-  return (
-    <div>
-      <h1>Count: {count}</h1>
-      <button onClick={decrement}>-</button>
-      <button onClick={increment}>+</button>
-      <button onClick={reset}>Reset</button>
-    </div>
-  );
-}
-```
-
-The component re-renders only when `count` changes!
-
----
-
-## Step 8: Add Persistence
-
-Keep state across page reloads:
-
-```typescript
-// store.ts
-import { createStore } from 'controllex';
-import { persist } from 'controllex/plugins';
-
-interface CounterState {
-  count: number;
-}
-
-const store = createStore<CounterState>({
-  initialState: { count: 0 }
-});
-
-// Enable persistence
-export const counterStore = persist(store, {
-  key: 'counter-app' // unique key for localStorage
-});
-
-// Now state survives page refreshes!
-```
-
----
-
-## Complete Example
-
-Here's everything together:
-
-### `store.ts`
-
-```typescript
-import { createStore } from 'controllex';
-import { persist } from 'controllex/plugins';
-
-export interface AppState {
-  count: number;
-  lastUpdated: string | null;
-}
-
-const store = createStore<AppState>({
-  initialState: {
-    count: 0,
-    lastUpdated: null
-  }
-});
-
-export const appStore = persist(store, {
-  key: 'my-counter-app'
-});
-```
-
-### `actions.ts`
-
-```typescript
-import { appStore } from './store';
-
-export const increment = () => {
-  appStore.setState(state => ({
-    count: state.count + 1,
-    lastUpdated: new Date().toISOString()
-  }));
-};
-
-export const decrement = () => {
-  appStore.setState(state => ({
-    count: Math.max(0, state.count - 1),
-    lastUpdated: new Date().toISOString()
-  }));
-};
-
-export const reset = () => {
-  appStore.setState({
-    count: 0,
-    lastUpdated: new Date().toISOString()
-  });
-};
-```
-
-### `Counter.tsx`
-
-```tsx
-import { useStore } from 'controllex/react';
-import { appStore } from './store';
-import { increment, decrement, reset } from './actions';
-
-export function Counter() {
-  const count = useStore(appStore, s => s.count);
-  const lastUpdated = useStore(appStore, s => s.lastUpdated);
+  // useStore conecta seu componente à store
+  // O segundo parâmetro (selector) diz qual parte do estado você quer
+  const valor = useStore(contadorStore, estado => estado.valor);
+  const ultimaAtualizacao = useStore(contadorStore, estado => estado.ultimaAtualizacao);
 
   return (
     <div style={{ textAlign: 'center', padding: '2rem' }}>
-      <h1>🔢 Counter</h1>
+      <h1>🔢 Contador</h1>
       
-      <div style={{ fontSize: '3rem', margin: '1rem 0' }}>
-        {count}
+      {/* Mostra o valor atual */}
+      <div style={{ fontSize: '4rem', margin: '1rem 0' }}>
+        {valor}
       </div>
       
+      {/* Botões para controlar */}
       <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-        <button onClick={decrement}>➖ Decrease</button>
-        <button onClick={reset}>🔄 Reset</button>
-        <button onClick={increment}>➕ Increase</button>
+        <button onClick={decrementar}>➖ Diminuir</button>
+        <button onClick={resetar}>🔄 Resetar</button>
+        <button onClick={incrementar}>➕ Aumentar</button>
       </div>
       
-      {lastUpdated && (
-        <p style={{ marginTop: '1rem', opacity: 0.6 }}>
-          Last updated: {new Date(lastUpdated).toLocaleTimeString()}
+      {/* Mostra quando foi atualizado */}
+      {ultimaAtualizacao && (
+        <p style={{ marginTop: '1rem', opacity: 0.6, fontSize: '0.875rem' }}>
+          Última atualização: {new Date(ultimaAtualizacao).toLocaleTimeString()}
         </p>
       )}
     </div>
@@ -278,15 +387,279 @@ export function Counter() {
 }
 ```
 
-### `App.tsx`
+### 🔍 Entendendo o `useStore`:
 
 ```tsx
+const valor = useStore(contadorStore, estado => estado.valor);
+//    ▲            ▲                      ▲
+//    │            │                      │
+//    │            │                      └── Selector: qual parte pegar
+//    │            └── Store: de onde pegar
+//    └── Valor retornado pelo selector
+```
+
+**Por que usar um selector?**
+
+O selector (função `estado => estado.valor`) garante que o componente só re-renderize quando aquela parte específica do estado mudar.
+
+```tsx
+// ❌ Re-renderiza quando QUALQUER propriedade muda
+const estado = useStore(contadorStore);
+
+// ✅ Só re-renderiza quando 'valor' muda
+const valor = useStore(contadorStore, s => s.valor);
+```
+
+### Componente App:
+
+```tsx
+// App.tsx
 import { Counter } from './Counter';
 
 export function App() {
   return (
-    <div>
+    <main>
       <Counter />
+    </main>
+  );
+}
+```
+
+---
+
+## Passo 8: Adicionando Persistência
+
+Quer que o contador lembre do valor mesmo depois de fechar o navegador? Use o plugin de persistência:
+
+```typescript
+// store.ts
+import { createStore } from 'controllex';
+import { persist } from 'controllex/plugins';
+
+interface ContadorState {
+  valor: number;
+  ultimaAtualizacao: string | null;
+}
+
+// Primeiro, crie a store "normal"
+const store = createStore<ContadorState>({
+  initialState: {
+    valor: 0,
+    ultimaAtualizacao: null
+  }
+});
+
+// Depois, aplique a persistência
+export const contadorStore = persist(store, {
+  key: 'meu-contador'  // Chave única no localStorage
+});
+
+// Agora o estado é salvo automaticamente!
+```
+
+### 🔍 O que acontece por baixo dos panos:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    SUA APLICAÇÃO                        │
+│                                                         │
+│   setState({ valor: 5 })                                │
+│         │                                               │
+│         ▼                                               │
+│   ┌───────────┐                                         │
+│   │   Store   │ ◄──────── getState()                   │
+│   └─────┬─────┘                                         │
+│         │                                               │
+│         │ Mudou? Salvar automaticamente!               │
+│         ▼                                               │
+│   ┌───────────────────────────────────────────────┐    │
+│   │           localStorage                          │   │
+│   │  key: "meu-contador"                           │   │
+│   │  value: {"valor":5,"ultimaAtualizacao":"..."}  │   │
+│   └───────────────────────────────────────────────┘    │
+│                                                         │
+│   Próxima vez que abrir a página:                       │
+│   → Estado é restaurado automaticamente! ✨             │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Opções de Persistência:
+
+```typescript
+// Persistir apenas algumas propriedades
+persist(store, {
+  key: 'app-state',
+  whitelist: ['valor']  // Só salva 'valor', ignora 'ultimaAtualizacao'
+});
+
+// Ignorar algumas propriedades
+persist(store, {
+  key: 'app-state',
+  blacklist: ['ultimaAtualizacao']  // Salva tudo EXCETO 'ultimaAtualizacao'
+});
+
+// Usar sessionStorage (apaga quando fecha a aba)
+persist(store, {
+  key: 'session-state',
+  storage: sessionStorage
+});
+```
+
+---
+
+## 🏆 Exemplo Completo
+
+Aqui está tudo junto em um exemplo funcional:
+
+### 📁 Estrutura de arquivos:
+
+```
+meu-app/
+├── src/
+│   ├── store.ts         # Definição da store
+│   ├── actions.ts       # Funções de ação
+│   ├── Counter.tsx      # Componente React
+│   └── App.tsx          # Componente principal
+├── package.json
+└── tsconfig.json
+```
+
+### 📄 store.ts
+
+```typescript
+import { createStore } from 'controllex';
+import { persist } from 'controllex/plugins';
+
+export interface ContadorState {
+  valor: number;
+  historico: number[];
+  ultimaAtualizacao: string | null;
+}
+
+const store = createStore<ContadorState>({
+  initialState: {
+    valor: 0,
+    historico: [],
+    ultimaAtualizacao: null
+  }
+});
+
+export const contadorStore = persist(store, {
+  key: 'contador-app',
+  whitelist: ['valor', 'historico']
+});
+```
+
+### 📄 actions.ts
+
+```typescript
+import { contadorStore } from './store';
+
+export const incrementar = () => {
+  contadorStore.setState(estado => ({
+    valor: estado.valor + 1,
+    historico: [...estado.historico, estado.valor + 1].slice(-10),
+    ultimaAtualizacao: new Date().toISOString()
+  }));
+};
+
+export const decrementar = () => {
+  contadorStore.setState(estado => ({
+    valor: Math.max(0, estado.valor - 1),
+    historico: [...estado.historico, Math.max(0, estado.valor - 1)].slice(-10),
+    ultimaAtualizacao: new Date().toISOString()
+  }));
+};
+
+export const resetar = () => {
+  contadorStore.setState({
+    valor: 0,
+    historico: [],
+    ultimaAtualizacao: new Date().toISOString()
+  });
+};
+```
+
+### 📄 Counter.tsx
+
+```tsx
+import { useStore } from 'controllex/react';
+import { contadorStore } from './store';
+import { incrementar, decrementar, resetar } from './actions';
+
+export function Counter() {
+  const valor = useStore(contadorStore, s => s.valor);
+  const historico = useStore(contadorStore, s => s.historico);
+  const ultimaAtualizacao = useStore(contadorStore, s => s.ultimaAtualizacao);
+
+  return (
+    <div style={{ 
+      textAlign: 'center', 
+      padding: '2rem',
+      fontFamily: 'system-ui, sans-serif'
+    }}>
+      <h1 style={{ marginBottom: '0.5rem' }}>🔢 Contador</h1>
+      <p style={{ color: '#666', marginTop: 0 }}>
+        Com persistência e histórico
+      </p>
+      
+      <div style={{ 
+        fontSize: '5rem', 
+        fontWeight: 'bold',
+        margin: '1.5rem 0',
+        color: '#333'
+      }}>
+        {valor}
+      </div>
+      
+      <div style={{ 
+        display: 'flex', 
+        gap: '0.75rem', 
+        justifyContent: 'center',
+        marginBottom: '1.5rem'
+      }}>
+        <button 
+          onClick={decrementar}
+          style={{ padding: '0.75rem 1.5rem', fontSize: '1.1rem' }}
+        >
+          ➖ Diminuir
+        </button>
+        <button 
+          onClick={resetar}
+          style={{ padding: '0.75rem 1.5rem', fontSize: '1.1rem' }}
+        >
+          🔄 Resetar
+        </button>
+        <button 
+          onClick={incrementar}
+          style={{ padding: '0.75rem 1.5rem', fontSize: '1.1rem' }}
+        >
+          ➕ Aumentar
+        </button>
+      </div>
+      
+      {historico.length > 0 && (
+        <div style={{ 
+          background: '#f5f5f5', 
+          padding: '1rem', 
+          borderRadius: '8px',
+          marginBottom: '1rem'
+        }}>
+          <strong>Histórico:</strong>{' '}
+          {historico.join(' → ')}
+        </div>
+      )}
+      
+      {ultimaAtualizacao && (
+        <p style={{ color: '#999', fontSize: '0.875rem' }}>
+          Última atualização: {new Date(ultimaAtualizacao).toLocaleString()}
+        </p>
+      )}
+      
+      <p style={{ color: '#666', fontSize: '0.75rem', marginTop: '2rem' }}>
+        💡 Dica: Feche e reabra a página. O valor será lembrado!
+      </p>
     </div>
   );
 }
@@ -294,25 +667,40 @@ export function App() {
 
 ---
 
-## Key Takeaways
+## 📋 Resumo do que você aprendeu
 
-1. **Create a store** with `createStore({ initialState })`
-2. **Read state** with `store.getState()`
-3. **Update state** with `store.setState(partial)` or `store.setState(updater)`
-4. **Subscribe** with `store.subscribe(listener)`
-5. **Use with React** via `useStore(store, selector)`
-6. **Persist** with `persist(store, { key })`
-
----
-
-## Next Steps
-
-Now that you understand the basics:
-
-- **[Core Concepts](./core-concepts.md)** — Deeper understanding
-- **[Advanced Usage](./advanced-usage.md)** — Slices and patterns
-- **[Adapters](./adapters.md)** — Framework integration details
+| Conceito | Código | Descrição |
+|----------|--------|-----------|
+| Criar Store | `createStore({ initialState })` | Cria um container de dados |
+| Ler Estado | `store.getState()` | Obtém os dados atuais |
+| Atualizar Estado | `store.setState({ ... })` | Modifica os dados |
+| Ouvir Mudanças | `store.subscribe(callback)` | Reage quando dados mudam |
+| React Hook | `useStore(store, selector)` | Conecta React à store |
+| Persistência | `persist(store, { key })` | Salva no localStorage |
 
 ---
 
-[← Core Concepts](./core-concepts.md) | [Next: Advanced Usage →](./advanced-usage.md)
+## 🚀 Próximos Passos
+
+Parabéns! 🎉 Você completou o guia para iniciantes!
+
+Agora você pode:
+
+1. **Praticar**: Construa um app de lista de tarefas
+2. **Aprofundar**: Leia sobre [Uso Avançado](./advanced-usage.md)
+3. **Explorar**: Veja os [Adaptadores](./adapters.md) para outros frameworks
+
+### Desafio: Lista de Tarefas
+
+Tente criar um app de lista de tarefas com:
+- [ ] Adicionar novas tarefas
+- [ ] Marcar como concluída
+- [ ] Remover tarefas
+- [ ] Filtrar (todas, ativas, concluídas)
+- [ ] Persistência
+
+---
+
+<p align="center">
+  <a href="./core-concepts.md">← Conceitos Fundamentais</a> | <a href="./advanced-usage.md">Próximo: Uso Avançado →</a>
+</p>

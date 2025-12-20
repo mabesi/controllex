@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="ControlleX Logo" width="120">
+  <img src="logo.png" alt="ControlleX Logo" width="140">
 </p>
 
 <h1 align="center">ControlleX</h1>
