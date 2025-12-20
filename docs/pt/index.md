@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../logo.png" alt="ControlleX Logo" width="140">
+  <img src="../../logo.png" alt="ControlleX Logo" width="140">
 </p>
 
 <h1 align="center">ControlleX</h1>
@@ -66,9 +66,9 @@ Documentação técnica e recursos adicionais:
 
 | Documento | Descrição |
 |-----------|-----------|
-| [Contrato da API](../API_CONTRACT.md) | Referência completa de todas as funções e tipos |
-| [Changelog](../CHANGELOG.md) | Histórico de versões e mudanças |
-| [Roadmap](../ROADMAP.md) | O que está por vir nas próximas versões |
+| [Contrato da API](../../API_CONTRACT.md) | Referência completa de todas as funções e tipos |
+| [Changelog](../../CHANGELOG.md) | Histórico de versões e mudanças |
+| [Roadmap](../../ROADMAP.md) | O que está por vir nas próximas versões |
 
 ---
 
@@ -78,9 +78,9 @@ Quer contribuir ou precisa de ajuda?
 
 | Documento | Descrição |
 |-----------|-----------|
-| [Contribuindo](../CONTRIBUTING.md) | Como contribuir para o projeto |
-| [Suporte](../SUPPORT.md) | Onde buscar ajuda |
-| [Segurança](../SECURITY.md) | Reportar vulnerabilidades |
+| [Contribuindo](../../CONTRIBUTING.md) | Como contribuir para o projeto |
+| [Suporte](../../SUPPORT.md) | Onde buscar ajuda |
+| [Segurança](../../SECURITY.md) | Reportar vulnerabilidades |
 
 ---
 

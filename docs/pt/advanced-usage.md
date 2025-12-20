@@ -858,7 +858,7 @@ function Profile() {
 ## 🚀 Próximos Passos
 
 - **[Adaptadores](./adapters.md)** — Como usar com React, Vue e Angular
-- **[API Reference](../API_CONTRACT.md)** — Documentação completa da API
+- **[API Reference](../../API_CONTRACT.md)** — Documentação completa da API
 
 ---
 

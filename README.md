@@ -167,13 +167,15 @@ const persistedStore = persist(store, {
 
 ## Documentation
 
-Full documentation is available in the [`/docs`](./docs) folder:
+Full documentation is available in the [`/docs/en`](./docs/en) folder:
 
-- [Introduction](./docs/introduction.md) — What is ControlleX?
-- [Core Concepts](./docs/core-concepts.md) — Understanding stores and state
-- [Beginner Guide](./docs/beginner-guide.md) — Step-by-step tutorial
-- [Advanced Usage](./docs/advanced-usage.md) — Slices, plugins, and patterns
-- [Adapters](./docs/adapters.md) — React, Vue, Angular integration
+- [Introduction](./docs/en/introduction.md) — What is ControlleX?
+- [Core Concepts](./docs/en/core-concepts.md) — Understanding stores and state
+- [Beginner Guide](./docs/en/beginner-guide.md) — Step-by-step tutorial
+- [Advanced Usage](./docs/en/advanced-usage.md) — Slices, plugins, and patterns
+- [Adapters](./docs/en/adapters.md) — React, Vue, Angular integration
+
+📖 **[Documentação em Português](./docs/pt/index.md)**
 
 ---
 
