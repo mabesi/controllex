@@ -7,6 +7,9 @@
  * @packageDocumentation
  */
 
+// Version
+export const VERSION = '0.0.2-alpha';
+
 // Core exports
 export { createStore, createSlice } from './core';
 
