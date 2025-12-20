@@ -1,0 +1,75 @@
+{
+  "name": "controllex",
+  "version": "0.0.1-alpha",
+  "description": "A simple, predictable state management library for JavaScript applications",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/adapters/react/index.d.ts",
+      "import": "./dist/adapters/react/index.mjs",
+      "require": "./dist/adapters/react/index.js"
+    },
+    "./plugins": {
+      "types": "./dist/plugins/persist.d.ts",
+      "import": "./dist/plugins/persist.mjs",
+      "require": "./dist/plugins/persist.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "state",
+    "state-management",
+    "store",
+    "react",
+    "javascript",
+    "typescript",
+    "flux",
+    "predictable",
+    "simple"
+  ],
+  "author": "Plinio Mabesi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mabesi/controllex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mabesi/controllex/issues"
+  },
+  "homepage": "https://github.com/mabesi/controllex#readme",
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.0",
+    "react": "^18.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
