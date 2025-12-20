@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="ControlleX Logo" width="120">
+</p>
+
 <h1 align="center">ControlleX</h1>
 
 <p align="center">
