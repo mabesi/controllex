@@ -22,7 +22,10 @@
 </p>
 
 ---
-
+<p align="right">
+  🇧🇷 <a href="./README-PT.md">Leia em Português</a>
+</p>
+---
 ## Why ControlleX?
 
 ControlleX is a **framework-agnostic** state management library designed for developers who want:
@@ -169,6 +172,7 @@ const persistedStore = persist(store, {
 
 Full documentation is available in the [`/docs/en`](./docs/en) folder:
 
+- [Index](./docs/en/index.md) — Welcome to ControlleX!
 - [Introduction](./docs/en/introduction.md) — What is ControlleX?
 - [Core Concepts](./docs/en/core-concepts.md) — Understanding stores and state
 - [Beginner Guide](./docs/en/beginner-guide.md) — Step-by-step tutorial
@@ -297,7 +301,7 @@ We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guideline
 
 ## License
 
-MIT © [Plinio](https://github.com/pliniokalas)
+MIT © [Plinio Mabesi](https://github.com/mabesi)
 
 ---
 

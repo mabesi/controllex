@@ -22,6 +22,10 @@
 </p>
 
 ---
+<p align="right">
+  🇺🇸 <a href="./README.md">Read in English</a>
+</p>
+---
 
 ## Por que ControlleX?
 
@@ -169,6 +173,7 @@ const persistedStore = persist(store, {
 
 A documentação completa em português está disponível na pasta [`/docs/pt`](./docs/pt):
 
+- [Index](./docs/pt/index.md) — Bem-vindo ao ControlleX!
 - [Introdução](./docs/pt/introduction.md) — O que é ControlleX?
 - [Conceitos Fundamentais](./docs/pt/core-concepts.md) — Entendendo stores e estado
 - [Guia para Iniciantes](./docs/pt/beginner-guide.md) — Tutorial passo a passo
@@ -297,7 +302,7 @@ Contribuições são bem-vindas! Veja [CONTRIBUTING.md](./CONTRIBUTING.md) para 
 
 ## Licença
 
-MIT © [Plinio](https://github.com/pliniokalas)
+MIT © [Plinio Mabesi](https://github.com/mabesi)
 
 ---
 
