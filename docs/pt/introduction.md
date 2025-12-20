@@ -43,23 +43,19 @@ Em aplicações pequenas, gerenciar estado é fácil — você pode guardar tudo
 
 Imagine uma **caixa central** onde você guarda todos os dados importantes da sua aplicação:
 
-```
-┌──────────────────────────────────────────────┐
-│                   STORE                       │
-│  ┌────────────────────────────────────────┐  │
-│  │              SEU ESTADO                 │  │
-│  │  • Usuário logado                       │  │
-│  │  • Lista de produtos                    │  │
-│  │  • Itens no carrinho                    │  │
-│  │  • Preferências (tema, idioma)          │  │
-│  └────────────────────────────────────────┘  │
-└──────────────────────────────────────────────┘
-     ▲                          │
-     │ setState()               │ getState()
-     │                          ▼
-┌─────────┐  ┌─────────┐  ┌─────────┐
-│ Comp A  │  │ Comp B  │  │ Comp C  │
-└─────────┘  └─────────┘  └─────────┘
+```mermaid
+flowchart TD
+    subgraph STORE["STORE"]
+        STATE["SEU ESTADO<br/>• Usuário logado<br/>• Lista de produtos<br/>• Itens no carrinho<br/>• Preferências"]
+    end
+    
+    STORE ---|"getState()"| COMPA["Comp A"]
+    STORE ---|"getState()"| COMPB["Comp B"]
+    STORE ---|"getState()"| COMPC["Comp C"]
+    
+    COMPA ---|"setState()"| STORE
+    COMPB ---|"setState()"| STORE
+    COMPC ---|"setState()"| STORE
 ```
 
 - **Qualquer parte** da aplicação pode **ler** os dados (`getState()`)

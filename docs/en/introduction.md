@@ -43,23 +43,19 @@ In small applications, managing state is easy — you can store everything in va
 
 Imagine a **central box** where you store all important data of your application:
 
-```
-┌──────────────────────────────────────────────┐
-│                   STORE                       │
-│  ┌────────────────────────────────────────┐  │
-│  │              YOUR STATE                 │  │
-│  │  • Logged-in user                       │  │
-│  │  • Product list                         │  │
-│  │  • Cart items                           │  │
-│  │  • Preferences (theme, language)        │  │
-│  └────────────────────────────────────────┘  │
-└──────────────────────────────────────────────┘
-     ▲                          │
-     │ setState()               │ getState()
-     │                          ▼
-┌─────────┐  ┌─────────┐  ┌─────────┐
-│ Comp A  │  │ Comp B  │  │ Comp C  │
-└─────────┘  └─────────┘  └─────────┘
+```mermaid
+flowchart TD
+    subgraph STORE["STORE"]
+        STATE["YOUR STATE<br/>• Logged-in user<br/>• Product list<br/>• Cart items<br/>• Preferences"]
+    end
+    
+    STORE ---|"getState()"| COMPA["Comp A"]
+    STORE ---|"getState()"| COMPB["Comp B"]
+    STORE ---|"getState()"| COMPC["Comp C"]
+    
+    COMPA ---|"setState()"| STORE
+    COMPB ---|"setState()"| STORE
+    COMPC ---|"setState()"| STORE
 ```
 
 - **Any part** of the application can **read** data (`getState()`)
