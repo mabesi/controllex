@@ -9,12 +9,6 @@
 </p>
 
 <p align="center">
-  <img src="banner.png" alt="ControlleX Banner" width="100%">
-</p>
-
----
-
-<p align="center">
   <a href="#installation">Installation</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#documentation">Documentation</a> •
@@ -23,6 +17,11 @@
 
 <p align="center">
   🇧🇷 <a href="./README-PT.md">Leia em Português</a>
+</p>
+
+---
+<p align="center">
+  <img src="banner.png" alt="ControlleX Banner" width="100%">
 </p>
 
 ---

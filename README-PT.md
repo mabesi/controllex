@@ -9,12 +9,6 @@
 </p>
 
 <p align="center">
-  <img src="banner.png" alt="ControlleX Banner" width="100%">
-</p>
-
----
-
-<p align="center">
   <a href="#instalação">Instalação</a> •
   <a href="#início-rápido">Início Rápido</a> •
   <a href="#documentação">Documentação</a> •
@@ -26,7 +20,11 @@
 </p>
 
 ---
+<p align="center">
+  <img src="banner.png" alt="ControlleX Banner" width="100%">
+</p>
 
+---
 ## Por que ControlleX?
 
 ControlleX é uma biblioteca de gerenciamento de estado **agnóstica de framework**, projetada para desenvolvedores que desejam:
