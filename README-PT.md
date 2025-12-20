@@ -21,10 +21,10 @@
   <a href="#exemplos">Exemplos</a>
 </p>
 
----
-<p align="right">
+<p align="center">
   🇺🇸 <a href="./README.md">Read in English</a>
 </p>
+
 ---
 
 ## Por que ControlleX?
