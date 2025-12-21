@@ -5,7 +5,7 @@
  * This adapter provides seamless integration with React components.
  */
 
-import { useSyncExternalStore, useCallback } from 'react';
+import { useSyncExternalStore, useCallback, useRef } from 'react';
 import type { Store, Selector } from '../../core/types';
 
 /**
@@ -53,6 +53,13 @@ export function useStore<T extends object, R = T>(
     store: Store<T>,
     selector?: Selector<T, R>
 ): T | R {
+    // Cache the selector in a ref to maintain stable reference
+    const selectorRef = useRef(selector);
+    selectorRef.current = selector;
+
+    // Cache for the snapshot result to provide stable references
+    const snapshotCache = useRef<{ state: T; selected: T | R } | null>(null);
+
     // Subscribe function for useSyncExternalStore
     const subscribe = useCallback(
         (onStoreChange: () => void) => {
@@ -62,14 +69,26 @@ export function useStore<T extends object, R = T>(
     );
 
     // Snapshot function for useSyncExternalStore
+    // This must return a cached value to avoid infinite loops
     const getSnapshot = useCallback(() => {
         const state = store.getState();
-        return selector ? selector(state) : state;
-    }, [store, selector]);
+        const currentSelector = selectorRef.current;
+
+        // If state reference hasn't changed, return cached value
+        if (snapshotCache.current && snapshotCache.current.state === state) {
+            return snapshotCache.current.selected;
+        }
+
+        // Calculate new selected value
+        const selected = currentSelector ? currentSelector(state) : state;
+
+        // Cache the result
+        snapshotCache.current = { state, selected };
+
+        return selected;
+    }, [store]);
 
     // Server snapshot (for SSR)
-    // Returns the same as getSnapshot for simplicity
-    // In a more advanced setup, you might want to handle this differently
     const getServerSnapshot = getSnapshot;
 
     // Use React 18's useSyncExternalStore for proper concurrent mode support
