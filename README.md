@@ -184,6 +184,17 @@ Full documentation is available in the [`/docs/en`](./docs/en) folder:
 
 ## Examples
 
+### 🔗 ControlleX Social Demo
+
+A complete mini social network demonstrating ControlleX in action:
+
+- 📱 **Live Demo**: See posts, comments, likes, and connections
+- 🌐 **Bilingual**: English and Portuguese content with language filter
+- 🌙 **Theme Toggle**: Light and dark mode with persistence
+- 📚 **Educational**: Learn state management through real-world examples
+
+**[See the Example App →](./example)**
+
 ### Todo App
 
 ```typescript

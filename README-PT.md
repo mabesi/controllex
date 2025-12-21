@@ -184,6 +184,17 @@ A documentação completa em português está disponível na pasta [`/docs/pt`](
 
 ## Exemplos
 
+### 🔗 Demo ControlleX Social
+
+Uma mini rede social completa demonstrando ControlleX em ação:
+
+- 📱 **Demo Interativa**: Veja posts, comentários, curtidas e conexões
+- 🌐 **Bilíngue**: Conteúdo em inglês e português com filtro de idioma
+- 🌙 **Troca de Tema**: Modo claro e escuro com persistência
+- 📚 **Educacional**: Aprenda gerenciamento de estado através de exemplos reais
+
+**[Veja o App de Exemplo →](./example)**
+
 ### App de Tarefas
 
 ```typescript
