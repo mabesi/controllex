@@ -1,73 +1,139 @@
-# React + TypeScript + Vite
+# 🔗 ControlleX Social
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A mini social network demonstrating [ControlleX](https://github.com/mabesi/controllex) state management in action.
 
-Currently, two official plugins are available:
+🇧🇷 [Leia em Português](#-versão-em-português)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- 📱 **Posts, Comments & Likes** — Full social interaction system
+- 🌐 **Bilingual** — Content in English and Portuguese with language filter
+- 🌙 **Theme Toggle** — Light and dark mode with persistence
+- 👥 **User Profiles** — View other users' profiles by clicking their avatar
+- 💬 **Real-time Updates** — All state changes reflected instantly
+- 💾 **Persistence** — Data survives page refreshes via localStorage
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🚀 Quick Start
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# From the project root
+cd example
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Install dependencies
+npm install
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Start development server
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 👥 Demo Users
+
+| Avatar | Name | Username | Language | Role |
+|--------|------|----------|----------|------|
+| 👩‍💻 | Alice Chen | `alice` | 🇺🇸 EN | State Expert |
+| 👨‍🔧 | Bob Miller | `bob` | 🇺🇸 EN | React Developer |
+| 👩‍🎓 | Carol Johnson | `carol` | 🇺🇸 EN | Beginner |
+| 👨‍💻 | Lucas Oliveira | `lucas` | 🇧🇷 PT | Dev Frontend |
+| 👩‍🚀 | Marina Costa | `marina` | 🇧🇷 PT | Tech Lead |
+| 🧑‍💻 | Pedro Henrique | `pedro` | 🇧🇷 PT | Iniciante |
+
+**Password for all users:** `demo123`
+
+---
+
+## 📚 What This Example Teaches
+
+### State Management Patterns
+
+1. **Multiple Stores** — Separate stores for auth, posts, connections, messages, theme, and navigation
+2. **Selectors** — Efficient state selection with `useStore(store, selector)`
+3. **Persistence** — Using the `persist` plugin for localStorage
+4. **Actions Pattern** — Exported functions that encapsulate state updates
+
+### Code Structure
+
 ```
+src/
+├── stores/           # ControlleX stores
+│   ├── authStore.ts       # Authentication state
+│   ├── postsStore.ts      # Posts, comments, likes
+│   ├── connectionsStore.ts# Friend connections
+│   ├── messagesStore.ts   # Private messages
+│   ├── themeStore.ts      # Light/dark theme
+│   └── navigationStore.ts # View navigation
+├── components/       # React components
+├── data/             # Seed data (users, posts)
+└── types/            # TypeScript definitions
+```
+
+---
+
+## 🛠️ Built With
+
+- [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/) — Build tool
+- [ControlleX](https://github.com/mabesi/controllex) — State management
+
+---
+
+## 📖 Learn More
+
+- [ControlleX Documentation](../docs/en/index.md)
+- [Documentação em Português](../docs/pt/index.md)
+
+---
+
+# 🇧🇷 Versão em Português
+
+Uma mini rede social demonstrando o gerenciamento de estado [ControlleX](https://github.com/mabesi/controllex) em ação.
+
+## ✨ Funcionalidades
+
+- 📱 **Posts, Comentários e Curtidas** — Sistema completo de interação social
+- 🌐 **Bilíngue** — Conteúdo em inglês e português com filtro de idioma
+- 🌙 **Troca de Tema** — Modo claro e escuro com persistência
+- 👥 **Perfis de Usuário** — Veja perfis clicando no avatar
+- 💬 **Atualizações em Tempo Real** — Todas as mudanças de estado refletidas instantaneamente
+- 💾 **Persistência** — Dados sobrevivem à atualização da página via localStorage
+
+## 🚀 Início Rápido
+
+```bash
+# A partir da raiz do projeto
+cd example
+
+# Instalar dependências
+npm install
+
+# Iniciar servidor de desenvolvimento
+npm run dev
+```
+
+Abra [http://localhost:5173](http://localhost:5173) no navegador.
+
+## 👥 Usuários Demo
+
+| Avatar | Nome | Usuário | Idioma | Função |
+|--------|------|---------|--------|--------|
+| 👩‍💻 | Alice Chen | `alice` | 🇺🇸 EN | State Expert |
+| 👨‍🔧 | Bob Miller | `bob` | 🇺🇸 EN | React Developer |
+| 👩‍🎓 | Carol Johnson | `carol` | 🇺🇸 EN | Beginner |
+| 👨‍💻 | Lucas Oliveira | `lucas` | 🇧🇷 PT | Dev Frontend |
+| 👩‍🚀 | Marina Costa | `marina` | 🇧🇷 PT | Tech Lead |
+| 🧑‍💻 | Pedro Henrique | `pedro` | 🇧🇷 PT | Iniciante |
+
+**Senha para todos:** `demo123`
+
+---
+
+<p align="center">
+  <sub>Made with ❤️ for the JavaScript community</sub>
+</p>
