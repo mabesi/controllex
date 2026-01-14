@@ -3,15 +3,28 @@
  * 
  * A plugin for persisting store state to localStorage (or custom storage).
  * This enables state to survive page reloads and browser sessions.
+ * 
+ * **Important**: This is a convenience feature, NOT encryption.
+ * Do not use for sensitive data like passwords or tokens.
  */
 
 import type { Store, PersistConfig } from '../core/types';
+
+/**
+ * Checks if we're in development mode.
+ */
+const isDev = typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production';
 
 /**
  * Default debounce time for saving state (in milliseconds).
  * This prevents excessive writes during rapid state updates.
  */
 const DEFAULT_DEBOUNCE_MS = 100;
+
+/**
+ * Storage key suffix for version tracking.
+ */
+const VERSION_SUFFIX = '__version';
 
 /**
  * Simple debounce utility function.
@@ -154,17 +167,57 @@ export function persist<T extends object>(
 ): Store<T> {
     const {
         key,
+        version,
         storage = typeof window !== 'undefined' ? window.localStorage : null,
         whitelist,
         blacklist,
         debounce: debounceMs = DEFAULT_DEBOUNCE_MS,
     } = config;
 
+    // Dev mode warning: recommend using version
+    if (isDev && version === undefined) {
+        console.warn(
+            `[ControlleX Persist] Consider adding a 'version' to your persist config for "${key}". ` +
+            `This helps with migrations when your state structure changes. ` +
+            `Example: persist(store, { key: '${key}', version: 1 })`
+        );
+    }
+
     // Check if storage is available
     if (!storage || !isStorageAvailable(storage)) {
         console.warn('[ControlleX Persist] Storage is not available. Persistence disabled.');
         return store;
     }
+
+    /**
+     * Checks if the stored version matches the current version.
+     * Returns true if versions match or no version tracking is used.
+     */
+    const checkVersion = (): boolean => {
+        if (version === undefined) {
+            return true; // No version tracking
+        }
+
+        try {
+            const storedVersion = storage.getItem(key + VERSION_SUFFIX);
+            return storedVersion === String(version);
+        } catch {
+            return false;
+        }
+    };
+
+    /**
+     * Saves the version to storage.
+     */
+    const saveVersion = () => {
+        if (version !== undefined) {
+            try {
+                storage.setItem(key + VERSION_SUFFIX, String(version));
+            } catch (error) {
+                console.error('[ControlleX Persist] Failed to save version:', error);
+            }
+        }
+    };
 
     /**
      * Saves the current state to storage.
@@ -177,6 +230,7 @@ export function persist<T extends object>(
         if (serialized) {
             try {
                 storage.setItem(key, serialized);
+                saveVersion();
             } catch (error) {
                 console.error('[ControlleX Persist] Failed to save state:', error);
             }
@@ -191,6 +245,21 @@ export function persist<T extends object>(
      */
     const loadState = () => {
         try {
+            // Check version first
+            if (!checkVersion()) {
+                if (isDev) {
+                    console.info(
+                        `[ControlleX Persist] Version mismatch for "${key}". ` +
+                        `Stored state will be cleared and reinitialized.`
+                    );
+                }
+                // Clear old state on version mismatch
+                storage.removeItem(key);
+                storage.removeItem(key + VERSION_SUFFIX);
+                saveVersion();
+                return;
+            }
+
             const serialized = storage.getItem(key);
             if (serialized) {
                 const parsedState = safeParse<Partial<T>>(serialized);
