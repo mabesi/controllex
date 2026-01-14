@@ -30,7 +30,8 @@
 ControlleX is a **framework-agnostic** state management library designed for developers who want:
 
 - ✨ **Simplicity** — Get started in minutes, not hours
-- 🎯 **Predictability** — Explicit state changes, easy debugging
+- 🎯 **Predictability** — Explicit state changes with named actions
+- 🛡️ **Guardrails** — Dev mode warnings prevent common mistakes
 - 📦 **Zero dependencies** — Just pure JavaScript
 - 🔌 **Framework adapters** — React support built-in, Vue/Angular coming soon
 - 💾 **Persistence** — Built-in localStorage plugin
@@ -49,35 +50,38 @@ npm install controllex
 
 ## Quick Start
 
-### Level 1: Ultra Simple (For Beginners)
+### Level 1: With Actions (Recommended for Beginners)
 
 ```typescript
 import { createStore } from 'controllex';
 
-// Create a store with initial state
+// Create a store with named actions
 const store = createStore({
-  initialState: {
-    count: 0,
-    user: null
+  initialState: { count: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ count: state.count + 1 });
+    },
+    decrement({ state, setState }) {
+      setState({ count: state.count - 1 });
+    },
+    incrementBy({ state, setState }, amount: number) {
+      setState({ count: state.count + amount });
+    }
   }
 });
 
+// Use actions (predictable and explicit)
+store.actions.increment();
+store.actions.incrementBy(5);
+
 // Read state
-console.log(store.getState().count); // 0
-
-// Update state
-store.setState({ count: 1 });
-
-// Update with current state
-store.setState(state => ({ count: state.count + 1 }));
+console.log(store.getState().count); // 6
 
 // Subscribe to changes
 const unsubscribe = store.subscribe(() => {
   console.log('State changed:', store.getState());
 });
-
-// Stop listening
-unsubscribe();
 ```
 
 ### With React
@@ -88,7 +92,12 @@ import { useStore } from 'controllex/react';
 
 // Create your store
 const counterStore = createStore({
-  initialState: { count: 0 }
+  initialState: { count: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ count: state.count + 1 });
+    }
+  }
 });
 
 // Use in components
@@ -98,13 +107,63 @@ function Counter() {
   return (
     <div>
       <p>Count: {count}</p>
-      <button onClick={() => counterStore.setState(s => ({ count: s.count + 1 }))}>
+      <button onClick={() => counterStore.actions.increment()}>
         Increment
       </button>
     </div>
   );
 }
 ```
+
+---
+
+## How ControlleX Differs from Redux Toolkit
+
+| Aspect | Redux Toolkit | ControlleX |
+|--------|---------------|------------|
+| **Setup** | Provider, store, slices, reducers | Just `createStore()` |
+| **Boilerplate** | Moderate (improved from Redux) | Minimal |
+| **Learning Curve** | Steep (actions, reducers, selectors, thunks) | Gentle (state, actions, done) |
+| **Bundle Size** | ~33KB min+gzip | ~3KB min+gzip |
+| **Server State** | RTK Query (separate learning) | Use React Query instead |
+| **Target Audience** | Large enterprise apps | All sizes, esp. beginners |
+
+### When to Choose ControlleX
+
+✅ You're new to state management  
+✅ You want minimal boilerplate  
+✅ Your app is small to medium sized  
+✅ You prefer explicit, simple patterns  
+
+### When to Choose Redux Toolkit
+
+✅ You're already using Redux  
+✅ You need advanced middleware (sagas, thunks)  
+✅ You're building a large enterprise app  
+✅ You need Redux DevTools integration  
+
+---
+
+## API Levels
+
+ControlleX is designed for progressive learning:
+
+### 🟢 Level 1 — Beginner
+- `createStore({ initialState, actions })`
+- `store.actions.*`
+- `store.getState()`
+- `persist(store, config)`
+
+### 🟡 Level 2 — Advanced
+- `store.setState()` (direct updates)
+- `createSlice()` (Redux-style)
+- `useStore()` with selectors
+- Plugins
+
+### 🔴 Level 3 — Expert
+- SSR patterns
+- Store factories
+- Custom adapters
 
 ---
 
@@ -158,9 +217,10 @@ const store = createStore({
   }
 });
 
-// Persist only specific keys
+// Persist only specific keys with version for migrations
 const persistedStore = persist(store, {
   key: 'my-app-state',
+  version: 1,
   whitelist: ['theme', 'user'], // Don't persist temporaryData
 });
 ```
@@ -184,18 +244,9 @@ Full documentation is available in the [`/docs/en`](./docs/en) folder:
 
 ## Examples
 
-### 🔗 ControlleX Social Demo
+### 📝 Todo App (Store Setup)
 
-A complete mini social network demonstrating ControlleX in action:
-
-- 📱 **Live Demo**: See posts, comments, likes, and connections
-- 🌐 **Bilingual**: English and Portuguese content with language filter
-- 🌙 **Theme Toggle**: Light and dark mode with persistence
-- 📚 **Educational**: Learn state management through real-world examples
-
-**[See the Example App →](./example)**
-
-### Todo App
+A classic example showing how to create a store with typed state and named actions. This demonstrates the core ControlleX pattern: define your state shape, create actions that transform it, and use those actions anywhere in your app.
 
 ```typescript
 import { createStore } from 'controllex';
@@ -210,34 +261,36 @@ const todoStore = createStore({
   initialState: {
     todos: [] as Todo[],
     filter: 'all' as 'all' | 'active' | 'completed'
+  },
+  actions: {
+    addTodo({ state, setState }, text: string) {
+      setState({
+        todos: [...state.todos, { id: Date.now(), text, completed: false }]
+      });
+    },
+    toggleTodo({ state, setState }, id: number) {
+      setState({
+        todos: state.todos.map(todo =>
+          todo.id === id ? { ...todo, completed: !todo.completed } : todo
+        )
+      });
+    },
+    removeTodo({ state, setState }, id: number) {
+      setState({
+        todos: state.todos.filter(todo => todo.id !== id)
+      });
+    }
   }
 });
 
-// Add todo
-const addTodo = (text: string) => {
-  todoStore.setState(state => ({
-    todos: [...state.todos, { id: Date.now(), text, completed: false }]
-  }));
-};
-
-// Toggle todo
-const toggleTodo = (id: number) => {
-  todoStore.setState(state => ({
-    todos: state.todos.map(todo =>
-      todo.id === id ? { ...todo, completed: !todo.completed } : todo
-    )
-  }));
-};
-
-// Remove todo
-const removeTodo = (id: number) => {
-  todoStore.setState(state => ({
-    todos: state.todos.filter(todo => todo.id !== id)
-  }));
-};
+// Use actions
+todoStore.actions.addTodo('Learn ControlleX');
+todoStore.actions.toggleTodo(1);
 ```
 
-### React Todo Component
+### ⚛️ React Todo Component (React Integration)
+
+This example shows how to connect React components to your store using the `useStore` hook. The selector function `state => state.todos` ensures your component only re-renders when the todos array changes, not on every state update.
 
 ```tsx
 import { useStore } from 'controllex/react';
@@ -252,18 +305,29 @@ function TodoList() {
           <input
             type="checkbox"
             checked={todo.completed}
-            onChange={() => toggleTodo(todo.id)}
+            onChange={() => todoStore.actions.toggleTodo(todo.id)}
           />
           <span style={{ textDecoration: todo.completed ? 'line-through' : 'none' }}>
             {todo.text}
           </span>
-          <button onClick={() => removeTodo(todo.id)}>Delete</button>
+          <button onClick={() => todoStore.actions.removeTodo(todo.id)}>Delete</button>
         </li>
       ))}
     </ul>
   );
 }
 ```
+
+### 🔗 ControlleX Social Demo
+
+A complete mini social network demonstrating ControlleX in a real-world scenario:
+
+- 📱 **Live Demo**: See posts, comments, likes, and connections
+- 🌐 **Bilingual**: English and Portuguese content with language filter
+- 🌙 **Theme Toggle**: Light and dark mode with persistence
+- 📚 **Educational**: Learn state management through real-world examples
+
+**[See the Example App →](./example)**
 
 ---
 
@@ -285,6 +349,7 @@ See [API_CONTRACT.md](./API_CONTRACT.md) for the complete API reference.
 | `store.getState()` | Returns current state |
 | `store.setState(partial \| updater)` | Updates state |
 | `store.subscribe(listener)` | Subscribes to changes |
+| `store.actions.*` | Named action functions |
 
 ### React Hooks
 
