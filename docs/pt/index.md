@@ -84,6 +84,44 @@ Quer contribuir ou precisa de ajuda?
 
 ---
 
+## 🛤️ Trilhas de Aprendizado
+
+Escolha seu caminho baseado na sua experiência e tamanho do projeto:
+
+### 🌱 Caminho Iniciante (15-30 minutos)
+
+Perfeito se você é novo em gerenciamento de estado ou ControlleX.
+
+| Passo | Tempo | Documento |
+|-------|-------|-----------|
+| 1 | 5 min | [Introdução](./introduction.md) — Entenda o que é ControlleX |
+| 2 | 10 min | [Conceitos Fundamentais](./core-concepts.md) — Aprenda stores, estado, ações |
+| 3 | 15 min | [Guia para Iniciantes](./beginner-guide.md) — Construa seu primeiro app |
+
+**Você vai aprender:** `createStore()`, `actions`, `getState()`, `persist()`
+
+### 🌿 Caminho Projeto Crescendo (30-45 minutos)
+
+Para apps que estão expandindo além de um protótipo simples.
+
+| Quando avançar | O que aprender |
+|----------------|----------------|
+| Precisa de múltiplas stores | [Múltiplas Stores](./advanced-usage.md#multiple-stores) |
+| Lógica de ação complexa | [Selectors](./advanced-usage.md#selectors) |
+| Precisa de organização | [Slices](./advanced-usage.md#slices) |
+
+### 🌳 Caminho Aplicação Grande (Avançado)
+
+Para apps enterprise com requisitos complexos.
+
+| Tópico | Documento |
+|--------|-----------|
+| Arquitetura de plugins | [Uso Avançado](./advanced-usage.md) |
+| Integração de framework | [Adaptadores](./adapters.md) |
+| Padrões TypeScript | [Contrato da API](../../API_CONTRACT.md) |
+
+---
+
 ## ⚡ Início Rápido
 
 Quer ver o ControlleX funcionando agora mesmo? Aqui está o mínimo que você precisa:
@@ -96,16 +134,21 @@ npm install controllex
 ```typescript
 import { createStore } from 'controllex';
 
-// Crie uma store (seu "container" de dados)
+// Crie uma store com ações nomeadas
 const store = createStore({
-  initialState: { contador: 0 }
+  initialState: { contador: 0 },
+  actions: {
+    incrementar({ state, setState }) {
+      setState({ contador: state.contador + 1 });
+    }
+  }
 });
 
 // Leia o valor atual
 console.log(store.getState().contador); // 0
 
-// Atualize o valor
-store.setState({ contador: 1 });
+// Use ações para atualizar
+store.actions.incrementar();
 
 // Inscreva-se para receber notificações de mudanças
 store.subscribe(() => {
@@ -113,7 +156,7 @@ store.subscribe(() => {
 });
 ```
 
-**É só isso!** 🎉 Três métodos simples: `getState()`, `setState()`, `subscribe()`.
+**É só isso!** 🎉 Crie uma store com `actions`, use `store.actions.*` para atualizar, `getState()` para ler.
 
 ---
 

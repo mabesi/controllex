@@ -32,15 +32,26 @@ Pense na Store como um **cofre inteligente**:
 ```typescript
 import { createStore } from 'controllex';
 
-// Crie uma store para dados do usuário
+// Recomendado: Crie uma store com ações nomeadas
 const userStore = createStore({
   initialState: {
     nome: '',
     email: '',
     idade: 0,
     estaLogado: false
+  },
+  actions: {
+    login({ setState }, usuario: { nome: string; email: string }) {
+      setState({ ...usuario, estaLogado: true });
+    },
+    logout({ setState }) {
+      setState({ nome: '', email: '', idade: 0, estaLogado: false });
+    }
   }
 });
+
+// Use ações (previsível e explícito)
+userStore.actions.login({ nome: 'Maria', email: 'maria@email.com' });
 ```
 
 **O que está acontecendo aqui?**
@@ -48,7 +59,8 @@ const userStore = createStore({
 1. Importamos a função `createStore` do ControlleX
 2. Chamamos `createStore()` passando um objeto de configuração
 3. O `initialState` define os valores iniciais do nosso estado
-4. A função retorna uma **store** pronta para usar
+4. O `actions` define funções nomeadas para atualizar o estado
+5. A função retorna uma **store** pronta para usar
 
 ### Por que "Store" e não apenas variáveis?
 
@@ -70,7 +82,12 @@ A Store resolve esse problema:
 ```typescript
 // ✅ Com ControlleX
 const userStore = createStore({
-  initialState: { nome: '', estaLogado: false }
+  initialState: { nome: '', estaLogado: false },
+  actions: {
+    setNome({ setState }, nome: string) {
+      setState({ nome });
+    }
+  }
 });
 
 // Agora você pode "ouvir" mudanças
@@ -78,7 +95,7 @@ userStore.subscribe(() => {
   console.log('Algo mudou! Atualizando tela...');
 });
 
-userStore.setState({ nome: 'Maria' }); // ✅ Notifica todos os ouvintes!
+userStore.actions.setNome('Maria'); // ✅ Notifica todos os ouvintes!
 ```
 
 ---

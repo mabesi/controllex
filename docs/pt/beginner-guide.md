@@ -651,13 +651,144 @@ export function Counter() {
 
 ---
 
+## 🛡️ Proteções para Iniciantes
+
+ControlleX inclui proteções embutidas para ajudá-lo a evitar erros comuns. Elas só aparecem no **modo de desenvolvimento** para ensinar boas práticas.
+
+### Avisos no Modo Dev
+
+Quando rodando em desenvolvimento (não produção), ControlleX vai avisar sobre:
+
+| Aviso | O que Significa | Como Corrigir |
+|-------|-----------------|---------------|
+| setState direto com actions | Você usou `setState()` quando actions estão definidas | Use `store.actions.suaAction()` |
+| Objeto de estado grande | Sua store tem muitas propriedades | Considere dividir em múltiplas stores |
+| Versão do persist faltando | Persistência sem versão | Adicione `version: 1` na config |
+
+### Exemplo: Usando Actions ao invés de setState
+
+```typescript
+// ⚠️ Isso gera um aviso quando actions estão definidas:
+store.setState({ count: 5 });
+
+// ✅ Use a action nomeada:
+store.actions.setCount(5);
+```
+
+### Estado Congelado no Modo Dev
+
+Em desenvolvimento, `getState()` retorna um **objeto congelado**. Isso ajuda a detectar mutações acidentais:
+
+```typescript
+const state = store.getState();
+
+// ❌ Isso vai falhar no modo dev (o que é bom!)
+state.count = 5; // Error: Cannot assign to read only property
+
+// ✅ Use setState ou actions
+store.actions.increment();
+```
+
+---
+
+## ⚠️ Erros Comuns
+
+### Erro 1: Mutar Estado Diretamente
+
+```typescript
+// ❌ ERRADO: Mutação direta
+const state = store.getState();
+state.count++; // Isso não vai funcionar e é má prática
+
+// ✅ CORRETO: Use setState ou actions
+store.setState({ count: store.getState().count + 1 });
+// Ou melhor:
+store.actions.increment();
+```
+
+### Erro 2: Esquecer de Cancelar Subscription
+
+```typescript
+// ❌ ERRADO: Memory leak!
+useEffect(() => {
+  store.subscribe(() => {
+    console.log('Mudou');
+  });
+  // Faltando cleanup!
+}, []);
+
+// ✅ CORRETO: Limpar subscriptions
+useEffect(() => {
+  const cancelar = store.subscribe(() => {
+    console.log('Mudou');
+  });
+  return () => cancelar(); // Limpar!
+}, []);
+```
+
+### Erro 3: Criar Store Dentro de Componentes
+
+```typescript
+// ❌ ERRADO: Nova store a cada render!
+function MeuComponente() {
+  const store = createStore({ initialState: { count: 0 } });
+  // ...
+}
+
+// ✅ CORRETO: Criar store fora do componente
+const store = createStore({ initialState: { count: 0 } });
+
+function MeuComponente() {
+  const count = useStore(store, s => s.count);
+  // ...
+}
+```
+
+### Erro 4: Não Usar Selectors
+
+```typescript
+// ❌ ERRADO: Re-renderiza em QUALQUER mudança de estado
+const state = useStore(store);
+const count = state.count;
+
+// ✅ CORRETO: Só re-renderiza quando count muda
+const count = useStore(store, state => state.count);
+```
+
+### Erro 5: Lógica Assíncrona Fora de Actions
+
+```typescript
+// ❌ ERRADO: Async direto no setState
+store.setState(async (state) => {
+  const data = await fetch('/api/data'); // Isso não vai funcionar!
+  return { data };
+});
+
+// ✅ CORRETO: Tratar async em funções de action
+const store = createStore({
+  initialState: { data: null, loading: false },
+  actions: {
+    async fetchData({ setState }) {
+      setState({ loading: true });
+      const response = await fetch('/api/data');
+      const data = await response.json();
+      setState({ data, loading: false });
+    }
+  }
+});
+
+store.actions.fetchData();
+```
+
+---
+
 ## 📋 Resumo do que você aprendeu
 
 | Conceito | Código | Descrição |
 |----------|--------|-----------|
-| Criar Store | `createStore({ initialState })` | Cria um container de dados |
+| Criar Store | `createStore({ initialState, actions })` | Cria um container de dados |
 | Ler Estado | `store.getState()` | Obtém os dados atuais |
-| Atualizar Estado | `store.setState({ ... })` | Modifica os dados |
+| Atualizar Estado | `store.actions.*` ou `setState({ ... })` | Modifica os dados |
 | Ouvir Mudanças | `store.subscribe(callback)` | Reage quando dados mudam |
 | React Hook | `useStore(store, selector)` | Conecta React à store |
 | Persistência | `persist(store, { key })` | Salva no localStorage |

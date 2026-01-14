@@ -97,67 +97,147 @@ Actions → Action Creators → Reducers → Store → Selectors → Connect
 
 ControlleX:
 ━━━━━━━━━━━━━━━━━━━━
-Store → setState → getState
+Store → actions → getState
 
 Simples assim! ✨
 ```
 
-### Comparação Detalhada
+---
 
-#### vs. Redux
+## 🔴 Por que ControlleX NÃO é Redux
 
-| Aspecto | Redux | ControlleX |
-|---------|-------|------------|
-| Boilerplate | Alto (actions, reducers, store setup) | Baixo (apenas createStore) |
-| Curva de aprendizado | Íngreme | Suave |
-| Tempo até primeira feature | Horas | Minutos |
-| Bundle size | ~7kb | ~2kb |
-| TypeScript | Configuração manual | Automático |
+Muitos iniciantes perguntam: _"Devo aprender Redux ou ControlleX?"_
 
-#### vs. Zustand
+| Redux | ControlleX |
+|-------|------------|
+| Projetado para apps enterprise grandes | Projetado para todos os tamanhos |
+| Curva de aprendizado íngreme | Curva de aprendizado suave |
+| Muitos conceitos (actions, reducers, thunks, sagas) | Apenas estado e ações |
+| Sistema de middleware poderoso | API simples e focada |
+| Ótimas DevTools | DevTools em breve |
 
-| Aspecto | Zustand | ControlleX |
-|---------|---------|------------|
-| Estilo de API | Objeto único | Métodos da store |
-| Slices | Manual | `createSlice` incluso |
-| Persistência | Plugin externo | Incluído |
+**A Diferença Chave:** Redux segue um fluxo de dados unidirecional estrito com action creators, reducers e selectors separados. ControlleX oferece a mesma previsibilidade com muito menos cerimônia.
 
-#### vs. Context API
+```typescript
+// Redux Toolkit: Ainda requer slices, reducers e dispatch
+const counterSlice = createSlice({
+  name: 'counter',
+  initialState: { value: 0 },
+  reducers: {
+    increment: state => { state.value += 1 },
+  },
+});
+dispatch(counterSlice.actions.increment());
 
-| Aspecto | Context | ControlleX |
-|---------|---------|------------|
-| Re-renders | Todos os consumidores | Apenas se o dado selecionado mudar |
-| DevTools | Nenhum | Planejado |
-| Persistência | Manual | Incluído |
+// ControlleX: Direto e simples
+const store = createStore({
+  initialState: { value: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ value: state.value + 1 });
+    }
+  }
+});
+store.actions.increment();
+```
 
 ---
 
-## 📊 Dois Níveis de Uso
+## 🔵 Por que ControlleX NÃO é Zustand
+
+Zustand é excelente! Então por que você escolheria ControlleX?
+
+| Zustand | ControlleX |
+|---------|------------|
+| Define estado e setters em uma função | Ações explícitas separadas |
+| API mínima | API mínima com proteções |
+| Sem persistência embutida | Plugin de persistência incluso |
+| Sem slices embutidos | createSlice incluso |
+
+**A Diferença Chave:** Zustand expõe setters diretamente, o que pode levar a mutações de estado de qualquer lugar. ControlleX encoraja o uso de ações nomeadas, facilitando rastrear o que mudou e por quê.
+
+---
+
+## 🌐 Estado do Cliente vs Estado do Servidor
+
+Este é um dos conceitos mais importantes no desenvolvimento web moderno!
+
+### O que é Estado do Cliente?
+
+**Estado do cliente** são dados que:
+- Vivem apenas no navegador
+- Não precisam ser buscados de um servidor
+- São criados e gerenciados pelo cliente
+
+**Exemplos:**
+- Um modal está aberto ou fechado?
+- Qual é a aba atualmente selecionada?
+- Preferência de tema do usuário (claro/escuro)
+- Valores de inputs de formulário
+- Itens no carrinho de compras (antes do checkout)
+
+### O que é Estado do Servidor?
+
+**Estado do servidor** são dados que:
+- Vêm de uma fonte externa (API, banco de dados)
+- Podem estar "desatualizados" e precisam de atualização
+- Devem ser sincronizados com o servidor
+
+**Exemplos:**
+- Perfil do usuário do banco de dados
+- Lista de produtos da API
+- Comentários em um post
+- Resultados de busca
+
+### ControlleX é apenas para Estado do Cliente!
+
+| Use ControlleX para... | Use React Query/SWR para... |
+|------------------------|----------------------------|
+| ✅ Estado de UI (modais, tabs) | ✅ Respostas de API |
+| ✅ Inputs de formulário | ✅ Dados em cache |
+| ✅ Tema/preferências | ✅ Listas paginadas |
+| ✅ Carrinho de compras | ✅ Scroll infinito |
+| ✅ Status de autenticação | ✅ Atualizações em tempo real |
+
+> **Regra de Ouro:** Se o dado vem de um servidor e precisa de cache/revalidação, use uma biblioteca de estado de servidor como React Query. Se é puramente estado de UI do cliente, use ControlleX.
+
+---
+
+## 📊 Três Níveis de Uso
 
 ControlleX foi projetado para crescer com você:
 
-### Nível 1: Simples (Para Iniciantes e Apps Pequenos)
+### 🟢 Nível 1: Iniciante (Com Actions)
 
 Perfeito para quem está começando ou para projetos menores:
 
 ```typescript
 import { createStore } from 'controllex';
 
-// 1. Crie uma store
+// Crie uma store com ações nomeadas
 const store = createStore({
   initialState: { 
     contador: 0,
     tema: 'claro'
+  },
+  actions: {
+    incrementar({ state, setState }) {
+      setState({ contador: state.contador + 1 });
+    },
+    definirTema({ setState }, tema: string) {
+      setState({ tema });
+    }
   }
 });
 
-// 2. Leia
-console.log(store.getState().contador); // 0
+// Use ações (previsível e explícito)
+store.actions.incrementar();
+store.actions.definirTema('escuro');
 
-// 3. Atualize
-store.setState({ contador: 1 });
+// Leia o estado (retorna objeto congelado em dev mode)
+console.log(store.getState().contador); // 1
 
-// 4. Seja notificado de mudanças
+// Inscreva-se para mudanças
 store.subscribe(() => {
   console.log('Mudou!', store.getState());
 });
@@ -165,7 +245,7 @@ store.subscribe(() => {
 
 **É isso!** Você já sabe o suficiente para usar ControlleX em projetos reais.
 
-### Nível 2: Organizado (Para Apps Maiores)
+### 🟡 Nível 2: Avançado (Slices e Plugins)
 
 Quando sua aplicação crescer, organize com Slices e Plugins:
 
@@ -188,9 +268,15 @@ const store = createStore({
   initialState: userSlice.getInitialState()
 });
 
-// Adicione persistência
-persist(store, { key: 'minha-app' });
+// Adicione persistência com versão
+persist(store, { key: 'minha-app', version: 1 });
 ```
+
+### 🔴 Nível 3: Expert (Futuro)
+
+- Padrões SSR
+- Factories de store
+- Adaptadores de framework customizados
 
 ---
 
