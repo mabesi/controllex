@@ -1,6 +1,6 @@
 {
   "name": "controllex",
-  "version": "0.0.2-alpha",
+  "version": "0.0.3-alpha",
   "description": "A simple, predictable state management library for JavaScript applications",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
