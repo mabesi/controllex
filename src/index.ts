@@ -8,7 +8,7 @@
  */
 
 // Version
-export const VERSION = '0.0.2-alpha';
+export const VERSION = '0.0.3-alpha';
 
 // Core exports
 export { createStore, createSlice } from './core';
@@ -21,12 +21,17 @@ export type {
     // Store types
     Store,
     StoreConfig,
+    StoreWithActions,
     Listener,
     Unsubscribe,
     Selector,
     StateUpdater,
     SetStateAction,
-    // Slice types
+    // Action types (Level 1 - Beginner)
+    ActionContext,
+    Actions,
+    BoundActions,
+    // Slice types (Level 2 - Advanced)
     Action,
     CaseReducer,
     CaseReducers,
@@ -38,3 +43,4 @@ export type {
     // Plugin types
     PersistConfig,
 } from './core';
+

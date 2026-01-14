@@ -14,12 +14,17 @@ export type {
     // Store types
     Store,
     StoreConfig,
+    StoreWithActions,
     Listener,
     Unsubscribe,
     Selector,
     StateUpdater,
     SetStateAction,
-    // Slice types
+    // Action types (Level 1 - Beginner)
+    ActionContext,
+    Actions,
+    BoundActions,
+    // Slice types (Level 2 - Advanced)
     Action,
     CaseReducer,
     CaseReducers,
@@ -31,3 +36,4 @@ export type {
     // Plugin types
     PersistConfig,
 } from './types';
+
