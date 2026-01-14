@@ -8,10 +8,10 @@ Need help with ControlleX? Here's how to get support.
 
 Start with the documentation:
 
-- [Introduction](./docs/introduction.md) — What is ControlleX?
-- [Core Concepts](./docs/core-concepts.md) — Understanding the basics
-- [Beginner Guide](./docs/beginner-guide.md) — Step-by-step tutorial
-- [Advanced Usage](./docs/advanced-usage.md) — Advanced patterns
+- [Introduction](./docs/en/introduction.md) — What is ControlleX?
+- [Core Concepts](./docs/en/core-concepts.md) — Understanding the basics
+- [Beginner Guide](./docs/en/beginner-guide.md) — Step-by-step tutorial
+- [Advanced Usage](./docs/en/advanced-usage.md) — Advanced patterns
 - [API Reference](./API_CONTRACT.md) — Complete API documentation
 
 ---
@@ -66,12 +66,12 @@ import { createStore } from 'controllex';
 import { persist } from 'controllex/plugins';
 
 const store = createStore({ initialState: { count: 0 } });
-const persistedStore = persist(store, { key: 'my-app' });
+const persistedStore = persist(store, { key: 'my-app', version: 1 });
 ```
 
 ### Is ControlleX production-ready?
 
-Version 0.0.1-alpha is the first release. While the API is designed to be stable, we recommend waiting for 1.0 for critical production applications. That said, the core functionality is solid and well-tested.
+Version 0.0.3-alpha includes a stable API with action-based state management. While we recommend waiting for 1.0 for critical production applications, the core functionality is solid and well-tested.
 
 ---
 

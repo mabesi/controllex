@@ -17,31 +17,19 @@ Before submitting a bug report:
 1. Check existing [issues](https://github.com/mabesi/controllex/issues)
 2. Ensure the bug is reproducible
 
-When submitting:
+When submitting, please include:
 
-```markdown
-**Environment:**
-- ControlleX version: x.x.x
-- Framework: React/Vue/Angular/None
-- Node version: x.x.x
-- Browser: Chrome/Firefox/Safari
+| Field | Description |
+|-------|-------------|
+| **ControlleX version** | e.g., 0.0.3-alpha |
+| **Framework** | React/Vue/Angular/None |
+| **Node version** | e.g., 18.x.x |
+| **Browser** | Chrome/Firefox/Safari |
 
-**Steps to Reproduce:**
-1. Step one
-2. Step two
-3. Step three
-
-**Expected Behavior:**
-What you expected to happen.
-
-**Actual Behavior:**
-What actually happened.
-
-**Code Example:**
-```js
-// Minimal reproduction code
-```
-```
+**Also include:**
+- Steps to reproduce (numbered list)
+- Expected vs actual behavior
+- Minimal code example to reproduce the issue
 
 ### Suggesting Features
 
@@ -49,7 +37,7 @@ We love feature suggestions! Please:
 
 1. Check if it already exists in the [roadmap](./ROADMAP.md)
 2. Open a [discussion](https://github.com/mabesi/controllex/discussions)
-3. Explain the use case
+3. Explain the use case clearly
 
 ### Pull Requests
 
@@ -96,10 +84,12 @@ npm run build
 
 ### Naming Conventions
 
-- **Files**: camelCase (`createStore.ts`)
-- **Functions**: camelCase (`createStore`)
-- **Types/Interfaces**: PascalCase (`StoreConfig`)
-- **Constants**: UPPER_SNAKE_CASE (`DEFAULT_DEBOUNCE_MS`)
+| Type | Convention | Example |
+|------|------------|---------|
+| Files | camelCase | `createStore.ts` |
+| Functions | camelCase | `createStore` |
+| Types/Interfaces | PascalCase | `StoreConfig` |
+| Constants | UPPER_SNAKE_CASE | `DEFAULT_DEBOUNCE_MS` |
 
 ---
 
@@ -107,12 +97,19 @@ npm run build
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
+| Type | Description |
+|------|-------------|
+| `feat` | New features |
+| `fix` | Bug fixes |
+| `docs` | Documentation only |
+| `test` | Adding/updating tests |
+| `refactor` | Code refactoring |
+
+**Examples:**
 ```
 feat: add new persist options
 fix: resolve memory leak in subscribe
 docs: update API examples
-test: add createSlice tests
-refactor: simplify setState logic
 ```
 
 ---
@@ -124,9 +121,8 @@ refactor: simplify setState logic
 - Aim for high coverage
 
 ```bash
-npm test          # Run all tests
-npm test:watch    # Watch mode
-npm test:coverage # Coverage report
+npm test           # Run all tests
+npm run test:watch # Watch mode
 ```
 
 ---
@@ -136,6 +132,7 @@ npm test:coverage # Coverage report
 - Update docs for API changes
 - Add examples for new features
 - Keep README up to date
+- Update both English and Portuguese docs
 
 ---
 

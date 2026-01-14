@@ -2,9 +2,16 @@
 
 This document outlines the planned development of ControlleX.
 
-## Current Version: 0.0.1-alpha
+## Current Version: 0.0.3-alpha
 
-The initial alpha release with core functionality.
+Latest alpha release with action-based API and runtime guardrails.
+
+### Completed in 0.0.3-alpha
+- [x] Action-based API for createStore (beginner-friendly)
+- [x] Runtime guardrails (dev mode warnings)
+- [x] Frozen state from getState() in dev mode
+- [x] Persist plugin version parameter
+- [x] Comprehensive documentation updates
 
 ---
 
