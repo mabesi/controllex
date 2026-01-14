@@ -32,15 +32,26 @@ Think of the Store as a **smart vault**:
 ```typescript
 import { createStore } from 'controllex';
 
-// Create a store for user data
+// Recommended: Create a store with named actions
 const userStore = createStore({
   initialState: {
     name: '',
     email: '',
     age: 0,
     isLoggedIn: false
+  },
+  actions: {
+    login({ setState }, user: { name: string; email: string }) {
+      setState({ ...user, isLoggedIn: true });
+    },
+    logout({ setState }) {
+      setState({ name: '', email: '', age: 0, isLoggedIn: false });
+    }
   }
 });
+
+// Use actions (predictable and explicit)
+userStore.actions.login({ name: 'Maria', email: 'maria@email.com' });
 ```
 
 **What's happening here?**
@@ -48,7 +59,8 @@ const userStore = createStore({
 1. We import the `createStore` function from ControlleX
 2. We call `createStore()` passing a configuration object
 3. The `initialState` defines the initial values of our state
-4. The function returns a **store** ready to use
+4. The `actions` define named functions to update state
+5. The function returns a **store** ready to use
 
 ### Why "Store" and not just variables?
 
@@ -70,7 +82,12 @@ The Store solves this problem:
 ```typescript
 // ✅ With ControlleX
 const userStore = createStore({
-  initialState: { name: '', isLoggedIn: false }
+  initialState: { name: '', isLoggedIn: false },
+  actions: {
+    setName({ setState }, name: string) {
+      setState({ name });
+    }
+  }
 });
 
 // Now you can "listen" to changes
@@ -78,7 +95,7 @@ userStore.subscribe(() => {
   console.log('Something changed! Updating screen...');
 });
 
-userStore.setState({ name: 'Maria' }); // ✅ Notifies all listeners!
+userStore.actions.setName('Maria'); // ✅ Notifies all listeners!
 ```
 
 ---

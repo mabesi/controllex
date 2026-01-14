@@ -651,13 +651,144 @@ export function Counter() {
 
 ---
 
+## 🛡️ Beginner Guardrails
+
+ControlleX includes built-in protections to help you avoid common mistakes. These only appear in **development mode** to help you learn best practices.
+
+### Dev Mode Warnings
+
+When running in development (not production), ControlleX will warn you about:
+
+| Warning | What It Means | How to Fix |
+|---------|---------------|------------|
+| Direct setState with actions | You used `setState()` when actions are defined | Use `store.actions.yourAction()` instead |
+| Large state object | Your store has many properties | Consider splitting into multiple stores |
+| Missing persist version | Persistence without version | Add `version: 1` to persist config |
+
+### Example: Using Actions Instead of setState
+
+```typescript
+// ⚠️ This triggers a warning when actions are defined:
+store.setState({ count: 5 });
+
+// ✅ Use the named action instead:
+store.actions.setCount(5);
+```
+
+### Frozen State in Dev Mode
+
+In development, `getState()` returns a **frozen object**. This helps catch accidental mutations:
+
+```typescript
+const state = store.getState();
+
+// ❌ This will fail in dev mode (which is good!)
+state.count = 5; // Error: Cannot assign to read only property
+
+// ✅ Use setState or actions instead
+store.actions.increment();
+```
+
+---
+
+## ⚠️ Common Mistakes
+
+### Mistake 1: Mutating State Directly
+
+```typescript
+// ❌ WRONG: Direct mutation
+const state = store.getState();
+state.count++; // This won't work and is bad practice
+
+// ✅ CORRECT: Use setState or actions
+store.setState({ count: store.getState().count + 1 });
+// Or better:
+store.actions.increment();
+```
+
+### Mistake 2: Forgetting to Unsubscribe
+
+```typescript
+// ❌ WRONG: Memory leak!
+useEffect(() => {
+  store.subscribe(() => {
+    console.log('Changed');
+  });
+  // Missing cleanup!
+}, []);
+
+// ✅ CORRECT: Clean up subscriptions
+useEffect(() => {
+  const unsubscribe = store.subscribe(() => {
+    console.log('Changed');
+  });
+  return () => unsubscribe(); // Clean up!
+}, []);
+```
+
+### Mistake 3: Creating Store Inside Components
+
+```typescript
+// ❌ WRONG: New store on every render!
+function MyComponent() {
+  const store = createStore({ initialState: { count: 0 } });
+  // ...
+}
+
+// ✅ CORRECT: Create store outside component
+const store = createStore({ initialState: { count: 0 } });
+
+function MyComponent() {
+  const count = useStore(store, s => s.count);
+  // ...
+}
+```
+
+### Mistake 4: Not Using Selectors
+
+```typescript
+// ❌ WRONG: Re-renders on ANY state change
+const state = useStore(store);
+const count = state.count;
+
+// ✅ CORRECT: Only re-renders when count changes
+const count = useStore(store, state => state.count);
+```
+
+### Mistake 5: Async Logic Outside Actions
+
+```typescript
+// ❌ WRONG: Async directly in setState
+store.setState(async (state) => {
+  const data = await fetch('/api/data'); // This won't work!
+  return { data };
+});
+
+// ✅ CORRECT: Handle async in action functions
+const store = createStore({
+  initialState: { data: null, loading: false },
+  actions: {
+    async fetchData({ setState }) {
+      setState({ loading: true });
+      const response = await fetch('/api/data');
+      const data = await response.json();
+      setState({ data, loading: false });
+    }
+  }
+});
+
+store.actions.fetchData();
+```
+
+---
+
 ## 📋 Summary of What You Learned
 
 | Concept | Code | Description |
 |---------|------|-------------|
-| Create Store | `createStore({ initialState })` | Creates a data container |
+| Create Store | `createStore({ initialState, actions })` | Creates a data container |
 | Read State | `store.getState()` | Gets current data |
-| Update State | `store.setState({ ... })` | Modifies data |
+| Update State | `store.actions.*` or `setState({ ... })` | Modifies data |
 | Listen to Changes | `store.subscribe(callback)` | Reacts when data changes |
 | React Hook | `useStore(store, selector)` | Connects React to store |
 | Persistence | `persist(store, { key })` | Saves to localStorage |

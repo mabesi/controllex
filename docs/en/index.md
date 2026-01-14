@@ -80,6 +80,44 @@ Want to contribute or need help?
 
 ---
 
+## 🛤️ Learning Paths
+
+Choose your path based on your experience and project size:
+
+### 🌱 Beginner Path (15-30 minutes)
+
+Perfect if you're new to state management or ControlleX.
+
+| Step | Time | Document |
+|------|------|----------|
+| 1 | 5 min | [Introduction](./introduction.md) — Understand what ControlleX is |
+| 2 | 10 min | [Core Concepts](./core-concepts.md) — Learn stores, state, actions |
+| 3 | 15 min | [Beginner Guide](./beginner-guide.md) — Build your first app |
+
+**You'll learn:** `createStore()`, `actions`, `getState()`, `persist()`
+
+### 🌿 Growing Project Path (30-45 minutes)
+
+For apps that are expanding beyond a simple prototype.
+
+| When to advance | What to learn |
+|-----------------|---------------|
+| Multiple stores needed | [Multiple Stores](./advanced-usage.md#multiple-stores) |
+| Complex action logic | [Selectors](./advanced-usage.md#selectors) |
+| Need organization | [Slices](./advanced-usage.md#slices) |
+
+### 🌳 Large Application Path (Advanced)
+
+For enterprise apps with complex requirements.
+
+| Topic | Document |
+|-------|----------|
+| Plugin architecture | [Advanced Usage](./advanced-usage.md) |
+| Framework integration | [Adapters](./adapters.md) |
+| TypeScript patterns | [API Contract](../../API_CONTRACT.md) |
+
+---
+
 ## ⚡ Quick Start
 
 Want to see ControlleX working right now? Here's the minimum you need:
@@ -92,16 +130,21 @@ npm install controllex
 ```typescript
 import { createStore } from 'controllex';
 
-// Create a store (your "data container")
+// Create a store with named actions
 const store = createStore({
-  initialState: { counter: 0 }
+  initialState: { counter: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ counter: state.counter + 1 });
+    }
+  }
 });
 
 // Read the current value
 console.log(store.getState().counter); // 0
 
-// Update the value
-store.setState({ counter: 1 });
+// Use actions to update
+store.actions.increment();
 
 // Subscribe to receive change notifications
 store.subscribe(() => {
@@ -109,7 +152,7 @@ store.subscribe(() => {
 });
 ```
 
-**That's it!** 🎉 Three simple methods: `getState()`, `setState()`, `subscribe()`.
+**That's it!** 🎉 Create a store with `actions`, use `store.actions.*` to update, `getState()` to read.
 
 ---
 

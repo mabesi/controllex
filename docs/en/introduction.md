@@ -97,67 +97,167 @@ Actions → Action Creators → Reducers → Store → Selectors → Connect
 
 ControlleX:
 ━━━━━━━━━━━━━━━━━━━━
-Store → setState → getState
+Store → actions → getState
 
 Simple as that! ✨
 ```
 
-### Detailed Comparison
+---
 
-#### vs. Redux
+## 🔴 Why ControlleX is NOT Redux
 
-| Aspect | Redux | ControlleX |
-|--------|-------|------------|
-| Boilerplate | High (actions, reducers, store setup) | Low (just createStore) |
-| Learning curve | Steep | Gentle |
-| Time to first feature | Hours | Minutes |
-| Bundle size | ~7kb | ~2kb |
-| TypeScript | Manual configuration | Automatic |
+Many beginners ask: _"Should I learn Redux or ControlleX?"_
 
-#### vs. Zustand
+| Redux | ControlleX |
+|-------|------------|
+| Designed for large enterprise apps | Designed for all sizes |
+| Steep learning curve | Gentle learning curve |
+| Lots of concepts (actions, reducers, thunks, sagas) | Just state and actions |
+| Powerful middleware system | Simple, focused API |
+| Great DevTools | DevTools coming soon |
 
-| Aspect | Zustand | ControlleX |
-|--------|---------|------------|
-| API style | Single object | Store methods |
-| Slices | Manual | Built-in `createSlice` |
-| Persistence | External plugin | Built-in |
+**The Key Difference:** Redux follows a strict unidirectional data flow with separate action creators, reducers, and selectors. ControlleX provides the same predictability with much less ceremony.
 
-#### vs. Context API
+```typescript
+// Redux Toolkit: Still requires slices, reducers, and dispatch
+const counterSlice = createSlice({
+  name: 'counter',
+  initialState: { value: 0 },
+  reducers: {
+    increment: state => { state.value += 1 },
+  },
+});
+dispatch(counterSlice.actions.increment());
 
-| Aspect | Context | ControlleX |
-|--------|---------|------------|
-| Re-renders | All consumers | Only if selected data changes |
-| DevTools | None | Planned |
-| Persistence | Manual | Built-in |
+// ControlleX: Direct and simple
+const store = createStore({
+  initialState: { value: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ value: state.value + 1 });
+    }
+  }
+});
+store.actions.increment();
+```
 
 ---
 
-## 📊 Two Levels of Usage
+## 🔵 Why ControlleX is NOT Zustand
+
+Zustand is excellent! So why might you choose ControlleX instead?
+
+| Zustand | ControlleX |
+|---------|------------|
+| Define state and setters in one function | Explicit separate actions |
+| Minimal API | Minimal API with guardrails |
+| No built-in persistence | Built-in persist plugin |
+| No built-in slices | Built-in createSlice |
+
+**The Key Difference:** Zustand exposes setters directly, which can lead to state mutations from anywhere. ControlleX encourages using named actions, making it easier to track what changed and why.
+
+```typescript
+// Zustand: set() can be called anywhere
+const useStore = create((set) => ({
+  count: 0,
+  increment: () => set((state) => ({ count: state.count + 1 })),
+}));
+// In component: you could also call set() directly
+
+// ControlleX: Actions are explicit and named
+const store = createStore({
+  initialState: { count: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ count: state.count + 1 });
+    }
+  }
+});
+// Only store.actions.increment() is the "official" way
+```
+
+---
+
+## 🌐 Client State vs Server State
+
+This is one of the most important concepts in modern web development!
+
+### What is Client State?
+
+**Client state** is data that:
+- Lives only in the browser
+- Doesn't need to be fetched from a server
+- Is owned and created by the client
+
+**Examples:**
+- Is a modal open or closed?
+- What's the current tab selected?
+- User's theme preference (light/dark)
+- Form input values
+- Items in a shopping cart (before checkout)
+
+### What is Server State?
+
+**Server state** is data that:
+- Comes from an external source (API, database)
+- Can be "stale" and needs refreshing
+- Must be synchronized with the server
+
+**Examples:**
+- User profile from database
+- Product list from API
+- Comments on a post
+- Search results
+
+### ControlleX is for Client State Only!
+
+| Use ControlleX for... | Use React Query/SWR for... |
+|----------------------|---------------------------|
+| ✅ UI state (modals, tabs) | ✅ API responses |
+| ✅ Form inputs | ✅ Cached data |
+| ✅ Theme/preferences | ✅ Paginated lists |
+| ✅ Shopping cart | ✅ Infinite scroll |
+| ✅ Auth status | ✅ Real-time updates |
+
+> **Rule of Thumb:** If the data comes from a server and needs caching/revalidation, use a server-state library like React Query. If it's purely client-side UI state, use ControlleX.
+
+---
+
+## 📊 Three Levels of Usage
 
 ControlleX was designed to grow with you:
 
-### Level 1: Simple (For Beginners and Small Apps)
+### 🟢 Level 1: Beginner (With Actions)
 
 Perfect for those starting out or for smaller projects:
 
 ```typescript
 import { createStore } from 'controllex';
 
-// 1. Create a store
+// Create a store with named actions
 const store = createStore({
   initialState: { 
     counter: 0,
     theme: 'light'
+  },
+  actions: {
+    increment({ state, setState }) {
+      setState({ counter: state.counter + 1 });
+    },
+    setTheme({ setState }, theme: string) {
+      setState({ theme });
+    }
   }
 });
 
-// 2. Read
-console.log(store.getState().counter); // 0
+// Use actions (predictable and explicit)
+store.actions.increment();
+store.actions.setTheme('dark');
 
-// 3. Update
-store.setState({ counter: 1 });
+// Read state (returns frozen object in dev mode)
+console.log(store.getState().counter); // 1
 
-// 4. Get notified of changes
+// Subscribe to changes
 store.subscribe(() => {
   console.log('Changed!', store.getState());
 });
@@ -165,7 +265,7 @@ store.subscribe(() => {
 
 **That's it!** You already know enough to use ControlleX in real projects.
 
-### Level 2: Organized (For Larger Apps)
+### 🟡 Level 2: Advanced (Slices and Plugins)
 
 When your application grows, organize with Slices and Plugins:
 
@@ -188,9 +288,15 @@ const store = createStore({
   initialState: userSlice.getInitialState()
 });
 
-// Add persistence
-persist(store, { key: 'my-app' });
+// Add persistence with version
+persist(store, { key: 'my-app', version: 1 });
 ```
+
+### 🔴 Level 3: Expert (Future)
+
+- SSR patterns
+- Store factories
+- Custom framework adapters
 
 ---
 
