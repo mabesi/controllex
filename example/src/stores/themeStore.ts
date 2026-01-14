@@ -20,6 +20,7 @@ const store = createStore<ThemeState>({ initialState });
 
 export const themeStore = persist(store, {
     key: 'controllex-social-theme',
+    version: 1,
 });
 
 // Apply theme to document on state change

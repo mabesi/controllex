@@ -41,6 +41,7 @@ const store = createStore<AuthState>({ initialState });
  */
 export const authStore = persist(store, {
     key: 'controllex-social-auth',
+    version: 1,
 });
 
 // =====================================

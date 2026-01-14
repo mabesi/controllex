@@ -120,6 +120,7 @@ const store = createStore<PostsState>({ initialState });
 
 export const postsStore = persist(store, {
     key: 'controllex-social-posts',
+    version: 1,
 });
 
 // =====================================

@@ -69,6 +69,7 @@ const store = createStore<MessagesState>({ initialState });
 
 export const messagesStore = persist(store, {
     key: 'controllex-social-messages',
+    version: 1,
 });
 
 // =====================================

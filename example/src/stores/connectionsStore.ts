@@ -36,6 +36,7 @@ const store = createStore<ConnectionsState>({ initialState });
 
 export const connectionsStore = persist(store, {
     key: 'controllex-social-connections',
+    version: 1,
 });
 
 // =====================================

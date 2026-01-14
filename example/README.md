@@ -55,8 +55,34 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 1. **Multiple Stores** — Separate stores for auth, posts, connections, messages, theme, and navigation
 2. **Selectors** — Efficient state selection with `useStore(store, selector)`
-3. **Persistence** — Using the `persist` plugin for localStorage
-4. **Actions Pattern** — Exported functions that encapsulate state updates
+3. **Persistence** — Using the `persist` plugin with `version` parameter for migrations
+4. **External Actions** — Exported functions that encapsulate state updates (advanced pattern)
+
+### Action Patterns in ControlleX
+
+This example uses the **external actions pattern** (advanced), where actions are exported functions:
+
+```typescript
+// External action pattern (used in this example)
+export function toggleLike(postId: string, userId: string): void {
+    postsStore.setState(state => ({ ... }));
+}
+```
+
+For beginners, ControlleX 0.0.3-alpha also supports **inline actions**:
+
+```typescript
+// Inline action pattern (recommended for beginners)
+const store = createStore({
+    initialState: { count: 0 },
+    actions: {
+        increment({ state, setState }) {
+            setState({ count: state.count + 1 });
+        }
+    }
+});
+store.actions.increment();
+```
 
 ### Code Structure
 
@@ -131,6 +157,32 @@ Abra [http://localhost:5173](http://localhost:5173) no navegador.
 | 🧑‍💻 | Pedro Henrique | `pedro` | 🇧🇷 PT | Iniciante |
 
 **Senha para todos:** `demo123`
+
+## 📚 O que Este Exemplo Ensina
+
+### Padrões de Gerenciamento de Estado
+
+1. **Múltiplas Stores** — Stores separadas para auth, posts, conexões, mensagens, tema e navegação
+2. **Selectors** — Seleção eficiente de estado com `useStore(store, selector)`
+3. **Persistência** — Usando o plugin `persist` com parâmetro `version` para migrações
+4. **Actions Externas** — Funções exportadas que encapsulam atualizações de estado (padrão avançado)
+
+### Padrões de Action no ControlleX
+
+Este exemplo usa o **padrão de actions externas** (avançado). Para iniciantes, o ControlleX 0.0.3-alpha também suporta **actions inline**:
+
+```typescript
+// Padrão de action inline (recomendado para iniciantes)
+const store = createStore({
+    initialState: { count: 0 },
+    actions: {
+        incrementar({ state, setState }) {
+            setState({ count: state.count + 1 });
+        }
+    }
+});
+store.actions.incrementar();
+```
 
 ---
 
