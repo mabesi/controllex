@@ -2,7 +2,79 @@
 
 This document defines the **public API contract** for ControlleX. All APIs listed here are considered stable and will follow semantic versioning.
 
-> **Note:** This is version `0.0.1-alpha`. The API is subject to minor adjustments until `1.0.0`.
+> **Note:** This is version `0.0.3-alpha`. The API is subject to minor adjustments until `1.0.0`.
+
+---
+
+## API Levels
+
+ControlleX exposes APIs at three levels, designed to support progressive learning:
+
+### 🟢 Level 1 — Beginner (Recommended Start)
+
+| API | Status | Description |
+|-----|--------|-------------|
+| `createStore(config)` | ✅ Frozen | Creates a state store |
+| `config.initialState` | ✅ Frozen | Initial state object |
+| `config.actions` | ✅ Frozen | Named action functions |
+| `store.getState()` | ✅ Frozen | Read current state |
+| `store.actions.*` | ✅ Frozen | Execute named actions |
+| `persist(store, config)` | ✅ Stable | Add localStorage persistence |
+
+### 🟡 Level 2 — Advanced
+
+| API | Status | Description |
+|-----|--------|-------------|
+| `store.setState()` | ✅ Stable | Direct state updates |
+| `store.subscribe()` | ✅ Frozen | Listen to state changes |
+| `createSlice()` | ✅ Stable | Redux-style slices |
+| `useStore(store, selector)` | ✅ Stable | React hook with selectors |
+| `createStoreHook()` | ✅ Stable | Create typed store hooks |
+| `useStoreDispatch()` | ✅ Stable | Get setState in React |
+
+### 🔴 Level 3 — Expert (Future)
+
+| API | Status | Description |
+|-----|--------|-------------|
+| SSR Patterns | 🧪 Experimental | Server-side rendering support |
+| Store Factories | 🧪 Experimental | Dynamic store creation |
+| Custom Adapters | 📋 Planned | Vue, Angular, Svelte adapters |
+
+**Status Legend:**
+- ✅ **Frozen** — API will not change in breaking ways
+- ✅ **Stable** — API is stable, minor adjustments possible before 1.0
+- 🧪 **Experimental** — API may change significantly
+- 📋 **Planned** — Not yet implemented
+
+---
+
+## Scope Declaration
+
+### What ControlleX IS
+
+✅ **Client-state management** for JavaScript applications
+
+- UI state (modals, dropdowns, tabs)
+- Form state (inputs, validation)
+- User preferences (theme, language)
+- Application state (auth status, cart items)
+
+### What ControlleX is NOT
+
+❌ **Server-state management** — Use React Query, TanStack Query, or RTK Query
+
+- Fetching data from APIs
+- Caching server responses
+- Pagination, infinite scroll
+- Optimistic updates for server data
+
+❌ **Global data fetching library** — ControlleX does not replace:
+
+- Apollo Client (GraphQL)
+- SWR (stale-while-revalidate)
+- RTK Query (Redux Toolkit Query)
+
+> **Rule of thumb:** If the data comes from a server and needs caching/revalidation, use a server-state library. If it's purely client-side UI state, use ControlleX.
 
 ---
 
@@ -15,17 +87,35 @@ Creates a new state store.
 ```typescript
 import { createStore } from 'controllex';
 
-interface StoreConfig<T> {
-  initialState: T;
-  name?: string;
-}
+// Level 1 (Beginner) — With Actions
+const store = createStore({
+  initialState: { count: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ count: state.count + 1 });
+    },
+    decrement({ state, setState }) {
+      setState({ count: state.count - 1 });
+    },
+    incrementBy({ state, setState }, amount: number) {
+      setState({ count: state.count + amount });
+    }
+  }
+});
 
-const store = createStore<{ count: number }>({
+// Use actions (recommended)
+store.actions.increment();
+store.actions.incrementBy(5);
+
+// Level 2 (Advanced) — Without Actions
+const basicStore = createStore<{ count: number }>({
   initialState: { count: 0 }
 });
+
+basicStore.setState({ count: 1 });
 ```
 
-**Returns:** `Store<T>`
+**Returns:** `Store<T>` or `StoreWithActions<T, A>`
 
 ---
 
@@ -35,7 +125,7 @@ The store object returned by `createStore`.
 
 #### `store.getState(): T`
 
-Returns the current state.
+Returns the current state. In dev mode, returns a frozen object to prevent accidental mutations.
 
 ```typescript
 const state = store.getState();
@@ -57,6 +147,8 @@ store.setState(state => ({ count: state.count + 1 }));
 **Parameters:**
 - `action: Partial<T> | ((state: T) => Partial<T>)`
 
+> **Note:** When using actions, prefer `store.actions.*` over direct `setState()` for better predictability.
+
 #### `store.subscribe(listener): Unsubscribe`
 
 Subscribes to state changes.
@@ -75,20 +167,31 @@ unsubscribe();
 
 **Returns:** `() => void` (unsubscribe function)
 
+#### `store.actions`
+
+When actions are defined in config, bound action functions are available:
+
+```typescript
+const store = createStore({
+  initialState: { count: 0 },
+  actions: {
+    increment({ state, setState }) {
+      setState({ count: state.count + 1 });
+    }
+  }
+});
+
+store.actions.increment(); // No need to pass context
+```
+
 ---
 
 ### `createSlice(config)`
 
-Creates a slice with auto-generated actions.
+Creates a slice with auto-generated actions (Level 2 — Advanced).
 
 ```typescript
 import { createSlice } from 'controllex';
-
-interface SliceConfig<S, CR> {
-  name: string;
-  initialState: S;
-  reducers: CR;
-}
 
 const counterSlice = createSlice({
   name: 'counter',
@@ -153,7 +256,7 @@ import { useStore } from 'controllex/react';
 // Without selector
 const state = useStore(store);
 
-// With selector
+// With selector (recommended for optimization)
 const count = useStore(store, state => state.count);
 ```
 
@@ -207,10 +310,13 @@ const store = createStore({ initialState: { count: 0 } });
 
 const persistedStore = persist(store, {
   key: 'my-app-state',
-  whitelist: ['count'], // Optional
-  debounce: 100,        // Optional, default: 100ms
+  version: 1,             // Recommended for migrations
+  whitelist: ['count'],   // Optional
+  debounce: 100,          // Optional, default: 100ms
 });
 ```
+
+> **Important:** The persist plugin is a convenience feature for storing client-side state. It is NOT encryption and should NOT be used for sensitive data.
 
 **Parameters:**
 - `store: Store<T>` - The store to persist
@@ -224,7 +330,8 @@ const persistedStore = persist(store, {
 
 ```typescript
 interface PersistConfig {
-  key: string;            // Storage key
+  key: string;            // Storage key (required)
+  version?: number;       // Version for migrations (recommended)
   storage?: Storage;      // Default: localStorage
   whitelist?: string[];   // Keys to include
   blacklist?: string[];   // Keys to exclude
@@ -252,13 +359,20 @@ All types are exported for TypeScript usage:
 
 ```typescript
 import type {
+  // Store types
   Store,
   StoreConfig,
+  StoreWithActions,
   Listener,
   Unsubscribe,
   Selector,
   StateUpdater,
   SetStateAction,
+  // Action types (Level 1)
+  ActionContext,
+  Actions,
+  BoundActions,
+  // Slice types (Level 2)
   Action,
   CaseReducer,
   CaseReducers,
@@ -267,6 +381,7 @@ import type {
   SliceReducer,
   Slice,
   SliceConfig,
+  // Plugin types
   PersistConfig,
 } from 'controllex';
 ```
