@@ -53,7 +53,7 @@
   "bugs": {
     "url": "https://github.com/mabesi/controllex/issues"
   },
-  "homepage": "https://github.com/mabesi/controllex#readme",
+  "homepage": "https://apps.mabesi.dev/controllex/",
   "peerDependencies": {
     "react": ">=18.0.0"
   },
